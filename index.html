@@ -187,6 +187,49 @@ body.sb-buka .sb-overlay{opacity:1;visibility:visible;}
 .rekap-ikon{width:2.6rem;height:2.6rem;border-radius:.7rem;background:var(--b50);color:var(--b700);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
 .rekap-angka{font-size:1.75rem;line-height:1.1;font-weight:800;color:#1e293b;}
 .rekap-label{font-size:.75rem;color:#64748b;font-weight:600;margin-top:.15rem;}
+.beranda{display:flex;align-items:center;gap:1rem;background:#fff;border:1px solid #e2e8f0;border-left:4px solid var(--b600);border-radius:.9rem;padding:1rem 1.1rem;box-shadow:0 1px 2px rgba(15,23,42,.05);}
+.beranda-ikon{width:3rem;height:3rem;border-radius:.8rem;background:var(--b50);color:var(--b700);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+.beranda-salam{font-size:.72rem;color:#64748b;font-weight:600;letter-spacing:.02em;}
+.beranda-nama{font-size:1.1rem;font-weight:800;color:#1e293b;line-height:1.25;}
+.beranda-petunjuk{margin-top:.4rem;font-size:.8rem;color:#475569;line-height:1.4;}
+.beranda-petunjuk .tmb{display:inline-flex;align-items:center;justify-content:center;width:1.4rem;height:1.4rem;border-radius:.4rem;background:var(--b700);color:#fff;font-size:.7rem;vertical-align:middle;margin:0 .1rem;}
+.mon-bar{display:flex;align-items:stretch;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem;}
+.mon-ringkas{flex:1;min-width:14rem;display:flex;align-items:center;gap:.6rem;border-radius:.9rem;padding:.75rem 1rem;font-weight:700;font-size:.9rem;border:1px solid;}
+.mon-ringkas small{margin-left:auto;font-weight:600;font-size:.7rem;opacity:.75;}
+.mon-ringkas.valid{background:#f0fdf4;border-color:#bbf7d0;color:#166534;}
+.mon-ringkas.cek{background:#fef2f2;border-color:#fecaca;color:#b91c1c;}
+.mon-ringkas.muat{background:#f8fafc;border-color:#e2e8f0;color:#64748b;}
+.mon-segar{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;background:#fff;border:1px solid #cbd5e1;color:#334155;border-radius:.9rem;padding:.55rem .9rem;font-size:.8rem;font-weight:700;cursor:pointer;}
+.mon-segar:hover{background:#f8fafc;color:var(--b700);}
+.mon-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;}
+@media (min-width:1024px){.mon-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;}.mon-grid .mon-kartu:last-child:nth-child(odd){grid-column:1/-1;}}
+.mon-kartu{background:#fff;border:1px solid #e2e8f0;border-radius:.9rem;padding:.9rem 1rem;box-shadow:0 1px 2px rgba(15,23,42,.05);}
+.mon-kepala{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem;}
+.mon-ikon{width:2.2rem;height:2.2rem;border-radius:.6rem;background:var(--b50);color:var(--b700);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.mon-judul{font-weight:800;font-size:.9rem;color:#1e293b;}
+.mon-status{margin-left:auto;display:inline-flex;align-items:center;gap:.3rem;border-radius:9999px;padding:.2rem .65rem;font-size:.7rem;font-weight:800;white-space:nowrap;}
+.mon-s-valid{background:#dcfce7;color:#166534;}
+.mon-s-cek{background:#fee2e2;color:#b91c1c;}
+.mon-s-muat{background:#f1f5f9;color:#64748b;}
+.mon-angka-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.2rem,1fr));gap:.5rem;}
+.mon-angka{background:#f8fafc;border:1px solid #eef2f7;border-radius:.7rem;padding:.5rem .7rem;}
+.mon-angka b{display:block;font-size:1.35rem;font-weight:800;line-height:1.1;color:#1e293b;}
+.mon-angka small{font-size:.68rem;color:#64748b;font-weight:600;}
+.mon-angka.buruk{background:#fef2f2;border-color:#fecaca;}
+.mon-angka.buruk b{color:#b91c1c;}
+.mon-chips{display:flex;flex-wrap:wrap;gap:.4rem;}
+.mon-chip{display:inline-flex;align-items:baseline;gap:.35rem;background:var(--b50);border:1px solid #d3ecfa;border-radius:9999px;padding:.2rem .65rem;font-size:.75rem;font-weight:700;color:var(--b700);}
+.mon-chip b{color:#1e293b;}
+.mon-chip.buruk{background:#fef2f2;border-color:#fecaca;color:#b91c1c;}
+.mon-chip.buruk b{color:#b91c1c;}
+.mon-baris{display:flex;align-items:center;gap:.6rem;padding:.5rem .1rem;border-top:1px solid #f1f5f9;font-size:.82rem;}
+.mon-baris:first-child{border-top:0;padding-top:0;}
+.mon-baris-nama{font-weight:700;color:#334155;}
+.mon-baris-nilai{margin-left:auto;color:#64748b;font-size:.78rem;white-space:nowrap;}
+.mon-baris-nilai b{color:#1e293b;}
+.mon-cat{margin:.65rem 0 0;padding:0;list-style:none;font-size:.75rem;font-weight:600;color:#b91c1c;display:flex;flex-direction:column;gap:.15rem;}
+.mon-cat li:before{content:"\2022";margin-right:.4rem;}
+.mon-muat{color:#cbd5e1;font-size:1.1rem;padding:.4rem 0;}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-hidden no-select">
@@ -323,7 +366,7 @@ body.sb-buka .sb-overlay{opacity:1;visibility:visible;}
 
 <!-- ================= SISWA VIEWS ================= -->
 <div id="view-student-home" class="tab-content max-w-6xl mx-auto mt-2">
-<div class="rekap-kartu"><div class="rekap-ikon"><i class="fa-solid fa-user"></i></div><div><p id="studentHomeName" class="font-bold text-slate-800 text-sm md:text-base"></p><p class="text-xs text-slate-500 mt-0.5">Pilih asesmen di menu untuk mulai ujian.</p></div></div>
+<div class="beranda"><div class="beranda-ikon"><i class="fa-solid fa-user-graduate"></i></div><div><p class="beranda-salam">Selamat datang di Portal Asesmen</p><p id="studentHomeName" class="beranda-nama"></p><p class="beranda-petunjuk">Tekan <span class="tmb"><i class="fa-solid fa-bars"></i></span> di pojok kiri atas, lalu pilih asesmen untuk mulai ujian.</p></div></div>
 </div>
 
 <div id="view-student" class="tab-content max-w-6xl mx-auto mt-2">
@@ -353,8 +396,14 @@ body.sb-buka .sb-overlay{opacity:1;visibility:visible;}
 </div>
 
 <!-- ================= DASHBOARD GURU & ADMIN (REKAP DATA) ================= -->
-<div id="view-guru-home" class="tab-content max-w-6xl mx-auto mt-2"><div id="rekapGuru" class="rekap-grid"></div></div>
-<div id="view-admin-home" class="tab-content max-w-6xl mx-auto mt-2"><div id="rekapAdmin" class="rekap-grid"></div></div>
+<div id="view-guru-home" class="tab-content max-w-6xl mx-auto mt-2"><div class="beranda"><div class="beranda-ikon"><i class="fa-solid fa-chalkboard-user"></i></div><div><p class="beranda-salam">Selamat datang di Portal Asesmen</p><p class="beranda-nama">Dewan Guru SMP Negeri 8 Surabaya</p><p class="beranda-petunjuk">Tekan <span class="tmb"><i class="fa-solid fa-bars"></i></span> di pojok kiri atas, lalu pilih menu yang diinginkan.</p></div></div></div>
+<div id="view-admin-home" class="tab-content max-w-6xl mx-auto mt-2"><div class="beranda"><div class="beranda-ikon"><i class="fa-solid fa-user-shield"></i></div><div><p class="beranda-salam">Selamat datang di Portal Asesmen</p><p class="beranda-nama">Administrator Portal</p><p class="beranda-petunjuk">Tekan <span class="tmb"><i class="fa-solid fa-bars"></i></span> di pojok kiri atas, lalu pilih menu yang diinginkan.</p></div></div></div>
+
+<!-- ================= MONITORING (ADMIN) ================= -->
+<div id="view-admin-monitor" class="tab-content max-w-6xl mx-auto hidden mt-2">
+<div class="mon-bar"><div id="monRingkas" class="mon-ringkas muat"></div><button type="button" class="mon-segar" onclick="monMuat()"><i class="fa-solid fa-arrows-rotate"></i> Segarkan</button></div>
+<div id="monGrid" class="mon-grid"></div>
+</div>
 
 <!-- ================= VIEWS LAINNYA ================= -->
 <div id="view-admin-peserta" class="tab-content max-w-6xl mx-auto hidden mt-2">
@@ -1230,7 +1279,7 @@ renderMenu(); openTab(currentTab);
 }
 
 function logout() {
-tutupSidebar(); rekapNilai = {}; rekapWaktu = 0;
+tutupSidebar(); monSeri++; monData = {}; monGagal = {};
 localStorage.removeItem('smpn8_token'); localStorage.removeItem('smpn8_user'); localStorage.removeItem('smpn8_tab'); currentUser = null; document.getElementById('loginForm').reset();
 var modes = ['Siswa', 'Guru', 'Admin'];
 for (var i = 0; i < modes.length; i++) {
@@ -1254,58 +1303,160 @@ if (sb) sb.setAttribute('aria-hidden', 'true'); if (bt) bt.setAttribute('aria-ex
 }
 document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && document.body.classList.contains('sb-buka')) tutupSidebar(); });
 
-// ==== REKAP DASHBOARD (admin & guru): enam angka, dimuat paralel dari fungsi server yang sudah ada ====
-var REKAP_ITEM = [
-{ k: 'guru', label: 'Jumlah Guru', ikon: 'fa-chalkboard-user' },
-{ k: 'siswa', label: 'Jumlah Siswa', ikon: 'fa-users' },
-{ k: 'mapel', label: 'Jumlah Mapel', ikon: 'fa-book' },
-{ k: 'link', label: 'Jumlah Link Ujian', ikon: 'fa-link' },
-{ k: 'ba', label: 'Berita Acara Tersimpan', ikon: 'fa-file-signature' },
-{ k: 'dh', label: 'Daftar Hadir Tersimpan', ikon: 'fa-clipboard-list' }
-];
-var rekapNilai = {}, rekapWaktu = 0, rekapJalan = false;
+// ==== MONITORING (admin): rekap jumlah data + status kevalidan; memakai fungsi server yang sudah ada ====
+var monData = {}, monGagal = {}, monSeri = 0, monWaktu = '';
 
-function rekapTampil() {
-if (!currentUser) return;
-var el = document.getElementById(currentUser.role === 'admin' ? 'rekapAdmin' : 'rekapGuru');
-if (!el) return;
+function monMuat() {
+if (typeof google === 'undefined' || !google.script || !currentUser) return;
+var id = ++monSeri; monData = {}; monGagal = {}; monWaktu = '';
+var daftar = [['guru', 'getDataGuruAdmin'], ['peserta', 'getSemuaDataPeserta'], ['mapel', 'getDaftarMapel'], ['link', 'getAllLinks'], ['ba', 'getListBeritaAcara'], ['dh', 'getListDaftarHadir']];
+var sisa = daftar.length;
+function selesai() {
+if (--sisa === 0) { var d = new Date(); monWaktu = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+if (currentTab === 'admin-monitor') monRender();
+}
+for (var i = 0; i < daftar.length; i++) {
+(function(k, fn) {
+google.script.run.withSuccessHandler(function(d) { if (id !== monSeri) return; monData[k] = (d === null || d === undefined) ? ((k === 'mapel' || k === 'link') ? {} : []) : d; selesai(); })
+.withFailureHandler(function() { if (id !== monSeri) return; monGagal[k] = true; selesai(); })[fn]();
+})(daftar[i][0], daftar[i][1]);
+}
+monRender();
+}
+
+function monAda(v) { return String(v === null || v === undefined ? '' : v).trim() !== ''; }
+function monAngka(n, label, buruk) { return '<div class="mon-angka' + (buruk ? ' buruk' : '') + '"><b>' + n + '</b><small>' + label + '</small></div>'; }
+function monChip(label, n, buruk) { return '<span class="mon-chip' + (buruk ? ' buruk' : '') + '">' + esc(label) + ' <b>' + n + '</b></span>'; }
+function monKembar(arr) { var c = {}, n = 0; for (var i = 0; i < arr.length; i++) c[arr[i]] = (c[arr[i]] || 0) + 1; for (var k in c) { if (Object.prototype.hasOwnProperty.call(c, k) && c[k] > 1) n++; } return n; }
+function monGagalHasil() { return { ok: false, isi: '', cat: ['Gagal memuat dari server.'] }; }
+function monSebut(arr) { return arr.slice(0, 3).join(', ') + (arr.length > 3 ? ' dan ' + (arr.length - 3) + ' lainnya' : ''); }
+
+function monBangunGuru() {
+if (monGagal.guru) return monGagalHasil();
+var d = monData.guru; if (d === undefined) return null;
+var n = d.length, t = 0, cat = [];
+for (var i = 0; i < n; i++) { if (monAda(d[i][2])) t++; }
+if (!n) cat.push('Belum ada data guru.'); else if (t < n) cat.push((n - t) + ' guru belum punya tanda tangan.');
+return { ok: !cat.length, isi: '<div class="mon-angka-grid">' + monAngka(n, 'Data Guru', !n) + monAngka(t, 'Tanda Tangan', n > 0 && t < n) + '</div>', cat: cat };
+}
+
+function monBangunPeserta(ps) {
+if (ps === 'gagal') return monGagalHasil();
+if (!ps) return null;
+var s = ps.length, p = 0, k = 0, t = 0, listK = [], listP = [], cat = [];
+for (var i = 0; i < s; i++) {
+var r = ps[i];
+if (monAda(r[2])) { p++; listP.push(String(r[2]).trim().toUpperCase()); }
+if (monAda(r[3])) { k++; listK.push(String(r[3]).trim().toUpperCase()); }
+if (monAda(r[5])) t++;
+}
+var dk = monKembar(listK), dp = monKembar(listP);
+if (!s) cat.push('Belum ada data peserta.');
+else {
+if (p < s) cat.push((s - p) + ' siswa belum punya password.');
+if (k < s) cat.push((s - k) + ' siswa belum punya kode peserta.');
+if (t < s) cat.push((s - t) + ' siswa belum punya tanda tangan.');
+if (dk) cat.push(dk + ' kode peserta kembar.');
+if (dp) cat.push(dp + ' password kembar.');
+}
+return { ok: !cat.length, isi: '<div class="mon-angka-grid">' + monAngka(s, 'Siswa', !s) + monAngka(p, 'Password', s > 0 && p < s || dp > 0) + monAngka(k, 'Kode Peserta', s > 0 && k < s || dk > 0) + monAngka(t, 'Tanda Tangan', s > 0 && t < s) + '</div>', cat: cat };
+}
+
+function monBangunKelas(ps) {
+if (ps === 'gagal') return monGagalHasil();
+if (!ps) return null;
+var peta = {}, tanpa = 0, cat = [], kunci = [];
+for (var i = 0; i < ps.length; i++) {
+var kls = String(ps[i][0] === null || ps[i][0] === undefined ? '' : ps[i][0]).replace(/\s+/g, '').toUpperCase();
+if (!kls) { tanpa++; continue; }
+if (!peta[kls]) { peta[kls] = 0; kunci.push(kls); }
+peta[kls]++;
+}
+kunci.sort(function(a, b) { return a.localeCompare(b, 'id', { numeric: true }); });
 var h = '';
-for (var i = 0; i < REKAP_ITEM.length; i++) {
-var it = REKAP_ITEM[i], v = rekapNilai[it.k];
-h += '<div class="rekap-kartu"><div class="rekap-ikon"><i class="fa-solid ' + it.ikon + '"></i></div><div><div class="rekap-angka">' +
-(v === undefined ? '<i class="fa-solid fa-spinner fa-spin text-base text-slate-300"></i>' : (v === null ? '-' : v)) +
-'</div><div class="rekap-label">' + it.label + '</div></div></div>';
+for (var j = 0; j < kunci.length; j++) h += monChip(kunci[j], peta[kunci[j]]);
+if (tanpa) h += monChip('Tanpa kelas', tanpa, true);
+if (!ps.length) cat.push('Belum ada data peserta.'); else if (tanpa) cat.push(tanpa + ' siswa belum punya kelas.');
+return { ok: !cat.length, isi: '<div class="mon-chips">' + h + '</div>', cat: cat };
+}
+
+function monBangunRuang(ps) {
+if (ps === 'gagal') return monGagalHasil();
+if (!ps) return null;
+var peta = {}, tanpa = 0, cat = [], kunci = [];
+for (var i = 0; i < ps.length; i++) {
+var rg = String(ps[i][4] === null || ps[i][4] === undefined ? '' : ps[i][4]).trim();
+if (!/^[0-9]+$/.test(rg)) { tanpa++; continue; }
+var no = parseInt(rg, 10);
+if (!peta[no]) { peta[no] = 0; kunci.push(no); }
+peta[no]++;
+}
+kunci.sort(function(a, b) { return a - b; });
+var h = '';
+for (var j = 0; j < kunci.length; j++) h += monChip('Ruang ' + kunci[j], peta[kunci[j]]);
+if (tanpa) h += monChip('Tanpa ruang', tanpa, true);
+if (!ps.length) cat.push('Belum ada data peserta.'); else if (tanpa) cat.push(tanpa + ' siswa belum punya nomor ruang.');
+return { ok: !cat.length, isi: '<div class="mon-chips">' + h + '</div>', cat: cat };
+}
+
+function monBangunMapel() {
+if (monGagal.mapel || monGagal.link) return monGagalHasil();
+var dm = monData.mapel, dl = monData.link; if (dm === undefined || dl === undefined) return null;
+var h = '', cat = [];
+for (var i = 0; i < ASSESSMENT_TYPES.length; i++) {
+var j = ASSESSMENT_TYPES[i], lm = [], lmKunci = {}, ln = dl[j] || {}, adaLink = {}, nLink = 0, belum = [], yatim = 0;
+var src = dm[j] || [];
+for (var a = 0; a < src.length; a++) { var nm = String(src[a]).trim(); if (nm) { lm.push(nm); lmKunci[nm.toLowerCase()] = true; } }
+for (var m in ln) { if (!Object.prototype.hasOwnProperty.call(ln, m) || !monAda(ln[m])) continue; nLink++; adaLink[String(m).trim().toLowerCase()] = true; if (!lmKunci[String(m).trim().toLowerCase()]) yatim++; }
+for (var b = 0; b < lm.length; b++) { if (!adaLink[lm[b].toLowerCase()]) belum.push(lm[b]); }
+var ok = lm.length > 0 && !belum.length && !yatim;
+if (!lm.length) cat.push(j + ': belum ada mata pelajaran.');
+if (belum.length) cat.push(j + ': link belum diisi untuk ' + monSebut(belum) + '.');
+if (yatim) cat.push(j + ': ' + yatim + ' link tanpa mata pelajaran.');
+h += '<div class="mon-baris"><span class="mon-baris-nama">' + esc(j) + '</span><span class="mon-baris-nilai"><b>' + lm.length + '</b> mapel &middot; <b>' + nLink + '</b> link</span><i class="fa-solid ' + (ok ? 'fa-circle-check text-emerald-500' : 'fa-circle-xmark text-red-500') + '"></i></div>';
+}
+return { ok: !cat.length, isi: h, cat: cat };
+}
+
+function monBangunDok(k, labelUnggah) {
+if (monGagal[k]) return monGagalHasil();
+var d = monData[k]; if (d === undefined) return null;
+var n = d.length, u = 0, cat = [];
+for (var i = 0; i < n; i++) { if (monAda(d[i].fileUrl)) u++; }
+if (!n) cat.push('Belum ada ' + (k === 'ba' ? 'berita acara' : 'daftar hadir') + ' tersimpan.'); else if (u < n) cat.push((n - u) + ' belum diunggah.');
+return { ok: !cat.length, isi: '<div class="mon-angka-grid">' + monAngka(n, 'Tersimpan', !n) + monAngka(u, labelUnggah, n > 0 && u < n) + '</div>', cat: cat };
+}
+
+function monKartu(ikon, judul, h) {
+var st = h === null ? '<span class="mon-status mon-s-muat"><i class="fa-solid fa-spinner fa-spin"></i> Memeriksa</span>' : (h.ok ? '<span class="mon-status mon-s-valid"><i class="fa-solid fa-circle-check"></i> Valid</span>' : '<span class="mon-status mon-s-cek"><i class="fa-solid fa-triangle-exclamation"></i> Perlu dicek</span>');
+var isi = h === null ? '<div class="mon-muat"><i class="fa-solid fa-spinner fa-spin"></i></div>' : h.isi;
+if (h && h.cat.length) { isi += '<ul class="mon-cat">'; for (var i = 0; i < h.cat.length; i++) isi += '<li>' + esc(h.cat[i]) + '</li>'; isi += '</ul>'; }
+return '<div class="mon-kartu"><div class="mon-kepala"><div class="mon-ikon"><i class="fa-solid ' + ikon + '"></i></div><div class="mon-judul">' + judul + '</div>' + st + '</div>' + isi + '</div>';
+}
+
+function monRender() {
+var el = dkEl('monGrid'), rg = dkEl('monRingkas'); if (!el || !rg) return;
+var ps = null;
+if (monGagal.peserta) ps = 'gagal';
+else if (monData.peserta !== undefined) { ps = []; for (var i = 0; i < monData.peserta.length; i++) { if (monAda(monData.peserta[i][1])) ps.push(monData.peserta[i]); } }
+var bagian = [
+['fa-chalkboard-user', 'Guru', monBangunGuru()],
+['fa-users', 'Peserta', monBangunPeserta(ps)],
+['fa-school', 'Kelas', monBangunKelas(ps)],
+['fa-door-open', 'Ruang', monBangunRuang(ps)],
+['fa-book', 'Mata Pelajaran', monBangunMapel()],
+['fa-file-signature', 'Berita Acara', monBangunDok('ba', 'Terunggah')],
+['fa-clipboard-list', 'Daftar Hadir', monBangunDok('dh', 'Diunggah')]
+];
+var h = '', muat = false, buruk = 0;
+for (var j = 0; j < bagian.length; j++) {
+h += monKartu(bagian[j][0], bagian[j][1], bagian[j][2]);
+if (bagian[j][2] === null) muat = true; else if (!bagian[j][2].ok) buruk++;
 }
 el.innerHTML = h;
-}
-
-function muatRekapDashboard() {
-if (typeof google === 'undefined' || !google.script || !currentUser) return;
-rekapTampil();
-if (rekapJalan || (Date.now() - rekapWaktu < 15000)) return;
-rekapJalan = true; rekapWaktu = Date.now();
-var admin = currentUser.role === 'admin', sisa = REKAP_ITEM.length, gagal = false;
-function selesai(k, v) {
-rekapNilai[k] = v; if (v === null) gagal = true;
-if (currentTab === 'admin-home' || currentTab === 'guru-home') rekapTampil();
-if (--sisa === 0) { rekapJalan = false; if (gagal) rekapWaktu = 0; }
-}
-function gagalPanggil(k) { return function() { selesai(k, null); }; }
-google.script.run.withSuccessHandler(function(d) { selesai('guru', d ? d.length : 0); }).withFailureHandler(gagalPanggil('guru'))[admin ? 'getDataGuruAdmin' : 'getDaftarGuru']();
-google.script.run.withSuccessHandler(function(d) {
-var n = 0;
-if (admin) { for (var i = 0; i < (d ? d.length : 0); i++) { if (String(d[i][1] === null || d[i][1] === undefined ? '' : d[i][1]).trim() !== '') n++; } }
-else { n = d ? d.length : 0; }
-selesai('siswa', n);
-}).withFailureHandler(gagalPanggil('siswa'))[admin ? 'getSemuaDataPeserta' : 'getPesertaRuang']();
-muatDaftarMapel(function() { selesai('mapel', daftarMapelGabungan().length); });
-google.script.run.withSuccessHandler(function(d) {
-var n = 0;
-for (var j in (d || {})) { if (!Object.prototype.hasOwnProperty.call(d, j)) continue; for (var m in d[j]) { if (Object.prototype.hasOwnProperty.call(d[j], m) && String(d[j][m] || '').trim() !== '') n++; } }
-selesai('link', n);
-}).withFailureHandler(gagalPanggil('link')).getAllLinks();
-google.script.run.withSuccessHandler(function(d) { selesai('ba', d ? d.length : 0); }).withFailureHandler(gagalPanggil('ba')).getListBeritaAcara();
-google.script.run.withSuccessHandler(function(d) { selesai('dh', d ? d.length : 0); }).withFailureHandler(gagalPanggil('dh')).getListDaftarHadir();
+if (muat) { rg.className = 'mon-ringkas muat'; rg.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memeriksa data...'; }
+else if (!buruk) { rg.className = 'mon-ringkas valid'; rg.innerHTML = '<i class="fa-solid fa-circle-check"></i> Semua data valid<small>' + esc(monWaktu) + '</small>'; }
+else { rg.className = 'mon-ringkas cek'; rg.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ' + buruk + ' dari ' + bagian.length + ' bagian perlu dicek<small>' + esc(monWaktu) + '</small>'; }
 }
 
 function renderMenu() {
@@ -1321,7 +1472,8 @@ menus = [
 { id: 'admin-setting', label: 'Setting Ujian', icon: 'fa-solid fa-sliders' },
 { id: 'shared-belum', label: 'Belum Mengerjakan', icon: 'fa-solid fa-user-clock' },
 { id: 'shared-hasil', label: 'Hasil Ujian', icon: 'fa-solid fa-square-poll-vertical' },
-{ id: 'guru-analisis', label: 'Analisis', icon: 'fa-solid fa-chart-pie' }
+{ id: 'guru-analisis', label: 'Analisis', icon: 'fa-solid fa-chart-pie' },
+{ id: 'admin-monitor', label: 'Monitoring', icon: 'fa-solid fa-gauge-high' }
  ];
 } else if (currentUser.role === 'guru') {
 menus = [ { id: 'guru-home', label: 'Dashboard', icon: 'fa-solid fa-house' }, { id: 'shared-belum', label: 'Belum Mengerjakan', icon: 'fa-solid fa-user-clock' }, { id: 'shared-hasil', label: 'Hasil Ujian', icon: 'fa-solid fa-table' }, { id: 'shared-ba', label: 'Berita Acara', icon: 'fa-solid fa-file-signature' }, { id: 'shared-dh', label: 'Daftar Hadir', icon: 'fa-solid fa-clipboard-list' }, { id: 'guru-analisis', label: 'Analisis', icon: 'fa-solid fa-chart-pie' } ];
@@ -1362,7 +1514,7 @@ else if (tabId === 'student-status') { displayTitle = "STATUS PENGERJAAN"; docum
 else { document.getElementById('view-student').classList.add('active'); document.getElementById('bannerTitleStudent').innerText = tabId; renderStudentGrid(tabId); }
 }
 else if (currentUser.role === 'guru') {
-if (tabId === 'guru-home') { displayTitle = 'DASHBOARD'; document.getElementById('view-guru-home').classList.add('active'); muatRekapDashboard(); }
+if (tabId === 'guru-home') { displayTitle = 'DASHBOARD'; document.getElementById('view-guru-home').classList.add('active'); }
 else if (tabId === 'shared-belum') { displayTitle = 'BELUM MENGERJAKAN'; document.getElementById('view-shared-belum').classList.add('active'); loadBelumMengerjakan(); }
 else if (tabId === 'shared-hasil') { displayTitle = 'HASIL UJIAN'; document.getElementById('view-shared-hasil').classList.add('active'); loadHasilUjian(); }
 else if (tabId === 'guru-analisis') { displayTitle = 'ANALISIS HASIL'; document.getElementById('view-guru-analisis').classList.add('active'); loadAnalisisData(); }
@@ -1371,7 +1523,8 @@ else if (tabId === 'shared-ba') { displayTitle = 'BERITA ACARA'; document.getEle
 else if (tabId === 'shared-dh') { displayTitle = 'DAFTAR HADIR'; document.getElementById('view-shared-dh').classList.add('active'); siapkanHalamanDH(tabLama !== tabId); }
 }
 else if (currentUser.role === 'admin') {
-if (tabId === 'admin-home') { displayTitle = 'DASHBOARD'; document.getElementById('view-admin-home').classList.add('active'); muatRekapDashboard(); }
+if (tabId === 'admin-home') { displayTitle = 'DASHBOARD'; document.getElementById('view-admin-home').classList.add('active'); }
+else if (tabId === 'admin-monitor') { displayTitle = 'MONITORING'; document.getElementById('view-admin-monitor').classList.add('active'); monMuat(); }
 else if (tabId === 'admin-guru') { displayTitle = 'DATA GURU'; document.getElementById('view-admin-guru').classList.add('active'); loadAdminGuru(); }
 else if (tabId === 'admin-peserta') { displayTitle = 'DATA PESERTA'; document.getElementById('view-admin-peserta').classList.add('active'); loadAdminPesertaData(); }
 else if (tabId === 'admin-kartu') { displayTitle = 'CETAK KARTU PESERTA'; document.getElementById('view-admin-kartu').classList.add('active'); siapkanHalamanKartu(); }
