@@ -6,13 +6,14 @@
 <title>Portal Asesmen SMPN 8 SBY</title>
 <link rel="icon" href="logo.png">
 <script src="https://cdn.tailwindcss.com"></script>
+<script>if(window.tailwind)tailwind.config={theme:{extend:{colors:{blue:{50:"#eaf6fd",100:"#d3ecfa",200:"#a9dbf5",300:"#74c4ee",400:"#36a9e3",500:"#0e94d6",600:"#0584c6",700:"#0a6fa8",800:"#0b5886",900:"#0a3e61"}}}}};</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 .tab-content { display: none; animation: fadeIn 0.3s ease-in-out; }
 .tab-content.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-.loader { border: 4px solid #f3f3f3; border-top: 4px solid #3b82f6; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; display: none; }
+.loader { border: 4px solid #f3f3f3; border-top: 4px solid #0584c6; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; display: none; }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 .no-select { user-select: none; -webkit-user-select: none; -moz-user-select: none; }
 .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px;}
@@ -79,7 +80,7 @@ select:disabled { background-color: #f8fafc; cursor: not-allowed; opacity: 0.7; 
 /* ==== BERITA ACARA & DAFTAR HADIR (dokumen A4) ==== */
 .dk-lbl{display:block;font-size:.75rem;font-weight:700;color:#334155;margin-bottom:.25rem;}
 .dk-in{width:100%;padding:.5rem .75rem;border:1px solid #cbd5e1;border-radius:.5rem;font-size:.875rem;outline:none;background-color:#fff;color:#1e293b;user-select:text;-webkit-user-select:text;}
-.dk-in:focus{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.4);}
+.dk-in:focus{border-color:#0584c6;box-shadow:0 0 0 2px rgba(5,132,198,.35);}
 .dk-in[readonly],.dk-in:disabled{background-color:#f1f5f9;color:#64748b;cursor:not-allowed;}
 textarea.dk-in{resize:vertical;}
 .dk-chip{display:inline-flex;align-items:center;gap:.35rem;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:9999px;padding:.15rem .25rem .15rem .7rem;font-size:.75rem;font-weight:600;}
@@ -157,6 +158,35 @@ body.printing .sheet-kartu:last-child{page-break-after:auto;break-after:auto;}
 body.printing .sheet-dok{margin:0 !important;box-shadow:none !important;page-break-after:always;break-after:page;}
 body.printing .sheet-dok:last-child{page-break-after:auto;break-after:auto;}
 }
+
+/* ==== TAMPILAN: palet logo sekolah (biru + kuning), sidebar, rekap dashboard ==== */
+:root{--b50:#eaf6fd;--b600:#0584c6;--b700:#0a6fa8;--navy:#07324f;--kuning:#f5e000;}
+.app-header{background:var(--b700);border-bottom:3px solid var(--kuning);}
+.sb-toggle{width:2.5rem;height:2.5rem;border-radius:.6rem;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15);border:0;cursor:pointer;color:#fff;font-size:1.1rem;flex-shrink:0;transition:background .2s;}
+.sb-toggle:hover{background:rgba(255,255,255,.28);}
+.sb-overlay{position:fixed;inset:0;background:rgba(7,50,79,.45);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:60;}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:16.5rem;max-width:85vw;background:var(--navy);color:#fff;display:flex;flex-direction:column;transform:translateX(-100%);visibility:hidden;transition:transform .25s ease,visibility .25s;z-index:70;box-shadow:4px 0 24px rgba(7,50,79,.35);}
+body.sb-buka .sidebar{transform:none;visibility:visible;}
+body.sb-buka .sb-overlay{opacity:1;visibility:visible;}
+.sb-head{display:flex;align-items:center;gap:.7rem;padding:.9rem 1rem;border-bottom:1px solid rgba(255,255,255,.12);border-top:3px solid var(--kuning);}
+.sb-logo{width:2.4rem;height:2.4rem;object-fit:contain;background:#fff;border-radius:.5rem;padding:.15rem;flex-shrink:0;}
+.sb-judul b{display:block;font-size:.85rem;letter-spacing:.04em;line-height:1.2;}
+.sb-judul small{font-size:.65rem;color:#9fd3ee;}
+.sb-tutup{background:transparent;border:0;cursor:pointer;margin-left:auto;width:2rem;height:2rem;border-radius:.5rem;color:#9fd3ee;flex-shrink:0;}
+.sb-tutup:hover{background:rgba(255,255,255,.1);color:#fff;}
+.sb-nav{flex:1;overflow-y:auto;padding:.6rem;display:flex;flex-direction:column;gap:.2rem;}
+.sb-item{display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;padding:.65rem .8rem;border-radius:.6rem;font-size:.875rem;font-weight:600;color:#cfe8f6;background:transparent;border:0;border-left:3px solid transparent;cursor:pointer;transition:background .15s;outline:none;}
+.sb-item i{width:1.2rem;text-align:center;color:#7cc4eb;}
+.sb-item:hover,.sb-item:focus-visible{background:rgba(255,255,255,.08);color:#fff;}
+.sb-item.aktif{background:rgba(255,255,255,.14);color:#fff;border-left-color:var(--kuning);}
+.sb-item.aktif i{color:var(--kuning);}
+.rekap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;}
+@media (min-width:1024px){.rekap-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;}}
+.rekap-kartu{display:flex;align-items:center;gap:.9rem;background:#fff;border:1px solid #e2e8f0;border-left:4px solid var(--b600);border-radius:.9rem;padding:1rem;box-shadow:0 1px 2px rgba(15,23,42,.05);}
+.rekap-grid .rekap-kartu:nth-child(even){border-left-color:var(--kuning);}
+.rekap-ikon{width:2.6rem;height:2.6rem;border-radius:.7rem;background:var(--b50);color:var(--b700);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.rekap-angka{font-size:1.75rem;line-height:1.1;font-weight:800;color:#1e293b;}
+.rekap-label{font-size:.75rem;color:#64748b;font-weight:600;margin-top:.15rem;}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-hidden no-select">
@@ -237,9 +267,10 @@ body.printing .sheet-dok:last-child{page-break-after:auto;break-after:auto;}
 <div id="dashboard-page" class="hidden h-screen flex flex-col relative bg-slate-50">
 
 <!-- HEADER UTAMA -->
-<div class="bg-blue-600 text-white p-3 md:p-4 flex justify-between items-center z-20 shadow-md shrink-0">
+<div class="app-header text-white p-3 md:p-4 flex justify-between items-center z-20 shadow-md shrink-0">
 <div class="flex items-center gap-2 md:gap-3">
-<div class="bg-white/20 p-2 rounded-lg">
+<button type="button" id="btnSidebar" class="sb-toggle" onclick="bukaSidebar()" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+<div class="bg-white p-1 rounded-lg">
 <img src="logo.png" alt="Logo" class="hidden h-8 w-8 object-contain" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
 <i class="fa-solid fa-graduation-cap text-xl"></i>
 </div>
@@ -266,12 +297,16 @@ body.printing .sheet-dok:last-child{page-break-after:auto;break-after:auto;}
 </div>
 </div>
 
-<!-- TAB NAVIGASI HORIZONTAL ATAS -->
-<div class="bg-white shadow-sm border-b border-slate-200 z-10 shrink-0">
-<div class="w-full overflow-x-auto custom-scrollbar">
-<nav id="navMenu" class="flex items-center gap-2 px-4 py-3 min-w-max mx-auto max-w-6xl"></nav>
+<!-- SIDEBAR MENU (tersembunyi; dibuka lewat tombol di header) -->
+<div id="sbOverlay" class="sb-overlay" onclick="tutupSidebar()"></div>
+<aside id="sidebar" class="sidebar" aria-hidden="true">
+<div class="sb-head">
+<img src="logo.png" alt="" class="sb-logo" onerror="this.style.display='none'">
+<div class="sb-judul"><b>PORTAL ASESMEN</b><small>SMP NEGERI 8 SURABAYA</small></div>
+<button type="button" class="sb-tutup" onclick="tutupSidebar()" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
 </div>
-</div>
+<nav id="navMenu" class="sb-nav"></nav>
+</aside>
 
 <!-- KONTEN UTAMA -->
 <div class="flex-1 overflow-y-auto p-3 md:p-8 bg-slate-50/50 relative custom-scrollbar" id="mainContentArea">
@@ -288,45 +323,11 @@ body.printing .sheet-dok:last-child{page-break-after:auto;break-after:auto;}
 
 <!-- ================= SISWA VIEWS ================= -->
 <div id="view-student-home" class="tab-content max-w-6xl mx-auto mt-2">
-<div class="bg-blue-600 rounded-xl md:rounded-2xl p-6 md:p-10 mb-6 shadow-lg shadow-blue-600/20 text-white relative overflow-hidden flex flex-col items-center justify-center text-center">
-<div class="absolute inset-0 opacity-10 pointer-events-none flex items-center justify-center">
-<i class="fa-solid fa-graduation-cap text-[10rem] md:text-[20rem]"></i>
-</div>
-<div class="relative z-10">
-<h2 class="text-xl md:text-3xl font-bold mb-3 uppercase tracking-wide leading-tight">Selamat Datang di Portal Asesmen</h2>
-<div class="inline-flex items-center gap-2 bg-white/20 border border-white/30 rounded-full px-4 py-1.5 mb-3 text-sm md:text-base font-bold"><i class="fa-solid fa-user"></i> <span id="studentHomeName"></span></div>
-<p class="text-blue-100 max-w-2xl mx-auto text-sm md:text-base italic">"Belajar hari ini adalah investasi terbaik untuk kehidupan yang lebih baik di masa depan."</p>
-</div>
-</div>
-
-<div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mt-4">
-<div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-start gap-4">
-<div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-folder-open"></i></div>
-<div>
-<h4 class="font-bold text-slate-800 text-base mb-1">Mulai Ujian</h4>
-<p class="text-slate-500 text-xs md:text-sm">Pilih menu navigasi Asesmen di bagian atas layar untuk memilih mata pelajaran dan mulai ujian.</p>
-</div>
-</div>
-<div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-start gap-4">
-<div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-clipboard-check"></i></div>
-<div>
-<h4 class="font-bold text-slate-800 text-base mb-1">Cek Status</h4>
-<p class="text-slate-500 text-xs md:text-sm">Gunakan menu navigasi <b>Status Pengerjaan</b> di atas untuk memastikan ujian Anda telah terekam ke dalam server sekolah.</p>
-</div>
-</div>
-</div>
+<div class="rekap-kartu"><div class="rekap-ikon"><i class="fa-solid fa-user"></i></div><div><p id="studentHomeName" class="font-bold text-slate-800 text-sm md:text-base"></p><p class="text-xs text-slate-500 mt-0.5">Pilih asesmen di menu untuk mulai ujian.</p></div></div>
 </div>
 
 <div id="view-student" class="tab-content max-w-6xl mx-auto mt-2">
-<div class="bg-blue-600 rounded-xl md:rounded-2xl p-5 md:p-8 mb-5 shadow-lg shadow-blue-600/20 text-white relative overflow-hidden">
-<div class="absolute -right-10 -top-10 opacity-10 pointer-events-none">
-<i class="fa-solid fa-book-open-reader text-[10rem] md:text-[15rem]"></i>
-</div>
-<div class="relative z-10">
-<h3 id="bannerTitleStudent" class="text-xl md:text-4xl font-bold mb-1 md:mb-2 uppercase tracking-wide">Asesmen</h3>
-<p class="text-blue-100 max-w-xl text-xs md:text-base">Pilih mata pelajaran di bawah ini untuk mulai mengerjakan ujian.</p>
-</div>
-</div>
+<span id="bannerTitleStudent" class="hidden">Asesmen</span>
 <div id="mapelGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4"></div>
 </div>
 
@@ -334,7 +335,7 @@ body.printing .sheet-dok:last-child{page-break-after:auto;break-after:auto;}
 <div class="bg-white rounded-xl md:rounded-2xl shadow-md border border-slate-200 flex flex-col h-[75vh] md:h-[80vh] overflow-hidden">
 <div class="border-b border-slate-200 bg-white shrink-0 mobile-compact-header flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 p-4">
 <div>
-<p class="text-slate-500 text-[10px] md:text-sm">Centang Hijau berarti nilai ujian sudah terekam di Master Sheet.</p>
+<p class="text-slate-500 text-[10px] md:text-sm">Centang hijau = nilai sudah terekam.</p>
 </div>
 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
 <button onclick="loadStatusPengerjaanSiswa()" class="w-full sm:w-auto bg-white border border-slate-200 shadow-sm text-slate-700 px-4 py-2 rounded-lg font-semibold flex items-center justify-center gap-2 hover:bg-slate-50 hover:text-blue-600 transition active:scale-95 text-xs md:text-sm">
@@ -351,94 +352,9 @@ body.printing .sheet-dok:last-child{page-break-after:auto;break-after:auto;}
 </div>
 </div>
 
-<!-- ================= GURU & ADMIN HOME VIEWS ================= -->
-<div id="view-guru-home" class="tab-content max-w-6xl mx-auto mt-2">
-<div class="bg-white rounded-xl md:rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center justify-center text-center p-6 md:p-10 relative overflow-hidden mb-6">
-<div class="absolute inset-0 bg-gradient-to-br from-emerald-50 to-blue-50 opacity-70 pointer-events-none"></div>
-<div class="w-16 h-16 md:w-20 md:h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl md:text-4xl mb-4 shadow-inner relative z-10">
-<i class="fa-solid fa-chalkboard-user"></i>
-</div>
-<h2 class="text-xl md:text-3xl font-bold text-slate-800 mb-3 relative z-10 leading-tight">Selamat Datang,<br>Dewan Guru SMP Negeri 8 SBY</h2>
-<p class="text-slate-600 max-w-2xl mx-auto text-xs md:text-sm italic font-medium relative z-10">Pilih menu di bawah atau melalui navigasi di atas untuk memulai aktivitas.</p>
-</div>
-
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-<div class="dash-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm" onclick="openTab('shared-belum')">
-<div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-user-clock"></i></div>
-<h4 class="font-bold text-slate-800 mb-1">Belum Mengerjakan</h4>
-<p class="text-slate-500 text-xs line-clamp-3">Pantau siswa yang tertinggal dan belum mengikuti ujian pada mata pelajaran tertentu.</p>
-</div>
-<div class="dash-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm" onclick="openTab('shared-hasil')">
-<div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-table"></i></div>
-<h4 class="font-bold text-slate-800 mb-1">Hasil Ujian</h4>
-<p class="text-slate-500 text-xs line-clamp-3">Lihat tabel rekapitulasi nilai yang diwarnai otomatis dan unduh data ke format Excel.</p>
-</div>
-<div class="dash-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm" onclick="openTab('guru-analisis')">
-<div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-chart-pie"></i></div>
-<h4 class="font-bold text-slate-800 mb-1">Analisis Grafik</h4>
-<p class="text-slate-500 text-xs line-clamp-3">Visualisasi data pencapaian siswa melalui grafik bar interaktif dan rata-rata kelas.</p>
-</div>
-<div class="dash-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm" onclick="openTab('shared-ba')">
-<div class="w-10 h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-file-signature"></i></div>
-<h4 class="font-bold text-slate-800 mb-1">Berita Acara</h4>
-<p class="text-slate-500 text-xs line-clamp-3">Isi, simpan, cetak, dan unggah berita acara pelaksanaan asesmen untuk ruang yang Anda awasi.</p>
-</div>
-<div class="dash-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm" onclick="openTab('shared-dh')">
-<div class="w-10 h-10 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-clipboard-list"></i></div>
-<h4 class="font-bold text-slate-800 mb-1">Daftar Hadir</h4>
-<p class="text-slate-500 text-xs line-clamp-3">Catat kehadiran siswa per ruang, simpan, cetak, dan unggah hasil scan daftar hadir.</p>
-</div>
-</div>
-</div>
-
-<div id="view-admin-home" class="tab-content max-w-6xl mx-auto mt-2">
-<div class="bg-white rounded-xl md:rounded-2xl shadow-sm border border-slate-200 flex flex-col h-[75vh] md:h-[80vh] items-center justify-center text-center p-6 md:p-10 relative overflow-hidden mb-6">
-<div class="absolute inset-0 bg-blue-50/50 pointer-events-none"></div>
-<div class="w-16 h-16 md:w-20 md:h-20 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-3xl md:text-4xl mb-4 shadow-inner relative z-10">
-<i class="fa-solid fa-user-shield"></i>
-</div>
-<h2 class="text-xl md:text-3xl font-bold text-slate-800 mb-3 relative z-10 leading-tight">Selamat Datang,<br>Administrator Portal</h2>
-<p class="text-slate-500 max-w-lg mx-auto text-xs md:text-sm relative z-10">Gunakan pintasan di bawah atau navigasi tab di atas untuk mengatur sistem ujian.</p>
-</div>
-
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-<div class="dash-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm" onclick="openTab('admin-peserta')">
-<div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-users-gear"></i></div>
-<h4 class="font-bold text-slate-800 mb-1">Data Peserta</h4>
-<p class="text-slate-500 text-xs">Kelola data siswa secara langsung di sini dan sinkronisasikan ke Spreadsheet Master.</p>
-</div>
-<div class="dash-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm" onclick="openTab('admin-setting')">
-<div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-sliders"></i></div>
-<h4 class="font-bold text-slate-800 mb-1">Setting Ujian</h4>
-<p class="text-slate-500 text-xs">Masukkan atau perbarui tautan Google Form (URL) soal untuk tiap mata pelajaran.</p>
-</div>
-<div class="dash-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm" onclick="openTab('guru-analisis')">
-<div class="w-10 h-10 rounded-full bg-cyan-50 text-cyan-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-chart-pie"></i></div>
-<h4 class="font-bold text-slate-800 mb-1">Analisis Grafik</h4>
-<p class="text-slate-500 text-xs">Visualisasi data pencapaian siswa melalui grafik interaktif dan rata-rata sekolah.</p>
-</div>
-<div class="dash-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm" onclick="openTab('shared-belum')">
-<div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-user-clock"></i></div>
-<h4 class="font-bold text-slate-800 mb-1">Belum Mengerjakan</h4>
-<p class="text-slate-500 text-xs">Pantau siswa yang tertinggal ujian dengan filter kelas yang interaktif.</p>
-</div>
-<div class="dash-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm" onclick="openTab('shared-hasil')">
-<div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-table"></i></div>
-<h4 class="font-bold text-slate-800 mb-1">Hasil Ujian</h4>
-<p class="text-slate-500 text-xs">Tinjau rekapitulasi data pengerjaan siswa secara real-time atau ekspor ke Excel.</p>
-</div>
-<div class="dash-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm" onclick="openTab('shared-ba')">
-<div class="w-10 h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-file-signature"></i></div>
-<h4 class="font-bold text-slate-800 mb-1">Berita Acara</h4>
-<p class="text-slate-500 text-xs">Lihat seluruh berita acara dari para pengawas, cetak, dan kelola berkas unggahan.</p>
-</div>
-<div class="dash-card bg-white p-5 rounded-xl border border-slate-200 shadow-sm" onclick="openTab('shared-dh')">
-<div class="w-10 h-10 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-clipboard-list"></i></div>
-<h4 class="font-bold text-slate-800 mb-1">Daftar Hadir</h4>
-<p class="text-slate-500 text-xs">Buat dan cetak daftar hadir peserta per ruang, lalu simpan ke server dan Drive.</p>
-</div>
-</div>
-</div>
+<!-- ================= DASHBOARD GURU & ADMIN (REKAP DATA) ================= -->
+<div id="view-guru-home" class="tab-content max-w-6xl mx-auto mt-2"><div id="rekapGuru" class="rekap-grid"></div></div>
+<div id="view-admin-home" class="tab-content max-w-6xl mx-auto mt-2"><div id="rekapAdmin" class="rekap-grid"></div></div>
 
 <!-- ================= VIEWS LAINNYA ================= -->
 <div id="view-admin-peserta" class="tab-content max-w-6xl mx-auto hidden mt-2">
@@ -446,7 +362,6 @@ body.printing .sheet-dok:last-child{page-break-after:auto;break-after:auto;}
 <div class="border-b border-slate-200 bg-slate-50 shrink-0 mobile-compact-header flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 rounded-t-xl md:rounded-t-2xl p-4">
 <div>
 <h3 class="text-lg md:text-xl font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-users-gear text-blue-600"></i> Data Peserta</h3>
-<p class="text-slate-500 text-[10px] md:text-sm mt-1">Mengelola akun akses masuk siswa secara langsung dari web.</p>
 </div>
 <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
 <div class="relative w-full sm:w-48">
@@ -488,7 +403,7 @@ body.printing .sheet-dok:last-child{page-break-after:auto;break-after:auto;}
 </table>
 </div>
 <div class="p-2 bg-blue-50 text-blue-600 text-[10px] md:text-xs font-semibold border-t border-slate-200 shrink-0 text-center">
-Pastikan Anda mengklik "Simpan" setelah mengubah data. Perubahan otomatis disinkronkan ke Spreadsheet Master! Kolom TTD: <i class="fa-solid fa-pen-nib"></i> = belum ada, <i class="fa-solid fa-circle-check"></i> = sudah ada (tersimpan langsung di Drive; siswa harus sudah punya Kode Peserta yang tersimpan).
+Klik "Simpan" setelah mengubah data. TTD: <i class="fa-solid fa-pen-nib"></i> belum ada, <i class="fa-solid fa-circle-check"></i> sudah ada.
 </div>
 </div>
 </div>
@@ -498,7 +413,6 @@ Pastikan Anda mengklik "Simpan" setelah mengubah data. Perubahan otomatis disink
 <div class="border-b border-slate-200 bg-slate-50 shrink-0 mobile-compact-header flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 rounded-t-xl md:rounded-t-2xl p-4">
 <div>
 <h3 class="text-lg md:text-xl font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-chalkboard-user text-blue-600"></i> Data Guru</h3>
-<p class="text-slate-500 text-[10px] md:text-sm mt-1">Tambah, ubah, lihat, dan hapus data guru, serta kelola tanda tangannya (digambar langsung). Data tersimpan di sheet DataGuru.</p>
 </div>
 <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
 <button onclick="bukaGuruForm('tambah')" class="w-full sm:w-auto bg-blue-600 border border-blue-600 shadow-sm text-white px-4 py-2 rounded-lg font-semibold flex items-center justify-center gap-2 hover:bg-blue-700 transition active:scale-95 text-xs md:text-sm"><i class="fa-solid fa-user-plus"></i> Tambah Guru</button>
@@ -526,8 +440,7 @@ Pastikan Anda mengklik "Simpan" setelah mengubah data. Perubahan otomatis disink
 <div id="view-admin-kartu" class="tab-content max-w-6xl mx-auto hidden mt-2">
 <div class="bg-white rounded-xl md:rounded-2xl shadow-sm border border-slate-200 p-4 md:p-6">
 <h3 class="text-lg md:text-xl font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-id-card text-blue-600"></i> Cetak Kartu Peserta</h3>
-<p class="text-slate-500 text-xs md:text-sm mt-1 mb-4">Satu lembar A4 memuat 8 kotak: 4 kartu peserta (kiri) dan 4 jadwal asesmen (kanan). Isi pengaturan di bawah, klik Pratinjau, lalu Cetak (bisa juga disimpan sebagai PDF lewat dialog cetak).</p>
-<p class="text-[11px] md:text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4">Tahun Ajaran, Nama &amp; NIP Kepala Sekolah, dan tanda tangan (file <b>ttd-kepsek.png</b> di GitHub) diambil otomatis dari Setting Ujian &rsaquo; Administrasi, jadi tidak bisa diubah di sini. Jadwal asesmen diatur per mata pelajaran di Setting Ujian.</p>
+<p class="text-[11px] md:text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4 mt-3">Tahun ajaran, kepala sekolah, dan tanda tangan diatur di Setting Ujian &rsaquo; Administrasi.</p>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
 <div><label class="block text-xs md:text-sm font-bold text-slate-700 mb-1">Tahun Ajaran</label><input id="kartuTahun" type="text" oninput="simpanPengaturanKartu()" placeholder="2026-2027" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"></div>
 <div><label class="block text-xs md:text-sm font-bold text-slate-700 mb-1">Tempat &amp; Tanggal</label><input id="kartuTanggal" type="text" oninput="simpanPengaturanKartu()" placeholder="Surabaya, 23 November 2026" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm"></div>
@@ -554,10 +467,10 @@ Pastikan Anda mengklik "Simpan" setelah mengubah data. Perubahan otomatis disink
 </div>
 
 <div id="view-admin-setting" class="tab-content max-w-6xl mx-auto hidden mt-2">
-<div class="bg-blue-600 rounded-xl md:rounded-2xl p-5 md:p-8 mb-4 md:mb-6 shadow-lg shadow-blue-600/20 text-white relative overflow-hidden flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+<div class="bg-blue-600 rounded-xl md:rounded-2xl p-4 md:p-5 mb-4 shadow-md text-white relative overflow-hidden flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
 <div class="relative z-10">
 <h3 class="text-xl md:text-2xl font-bold mb-1 uppercase tracking-wide"><i class="fa-solid fa-sliders mr-2"></i> Setting Link Ujian</h3>
-<p class="text-blue-100 text-[10px] md:text-sm">Masukkan tautan Google Form soal. Tersimpan otomatis saat pindah kotak.</p>
+<p class="text-blue-100 text-[10px] md:text-sm">Tersimpan otomatis saat pindah kotak.</p>
 </div>
 <button onclick="fetchLinksBackground(true)" class="relative z-10 bg-white/20 hover:bg-white/30 text-white border border-white/40 px-4 py-2 rounded-lg text-xs md:text-sm font-semibold flex items-center justify-center gap-2 transition backdrop-blur-sm active:scale-95 w-full sm:w-auto">
 <i class="fa-solid fa-arrows-rotate" id="syncIcon"></i> Sinkronisasi
@@ -573,9 +486,9 @@ Pastikan Anda mengklik "Simpan" setelah mengubah data. Perubahan otomatis disink
 <div id="view-shared-ba" class="tab-content max-w-6xl mx-auto hidden mt-2">
 <div class="bg-white rounded-xl md:rounded-2xl shadow-sm border border-slate-200 p-4 md:p-6">
 <h3 class="text-lg md:text-xl font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-file-signature text-blue-600"></i> Berita Acara Asesmen</h3>
-<p class="text-slate-500 text-xs md:text-sm mt-1 mb-3">Isi semua kolom, klik <b>Simpan</b>, lalu <b>Cetak</b> (A4). Form ini selalu membuat dokumen baru. Setelah ditandatangani, foto atau scan dokumen diunggah lewat tombol <b>Upload</b> pada daftar <b>Berita Acara Tersimpan</b> di bawah.</p>
+<p class="text-slate-500 text-xs md:text-sm mt-1 mb-3">Isi form, klik <b>Simpan</b>, lalu <b>Cetak</b>. Unggah hasil scan lewat tombol <b>Upload</b> pada daftar di bawah.</p>
 <p id="baInfoAdm" class="text-[11px] md:text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4">Memuat data Administrasi...</p>
-<p id="baModeEdit" class="hidden text-xs md:text-sm font-semibold text-blue-800 bg-blue-50 border border-blue-300 rounded-lg px-3 py-2 mb-4"><i class="fa-solid fa-pen-to-square"></i> <span id="baModeEditTeks"></span><span class="block font-normal text-[11px] md:text-xs text-blue-700">Klik Simpan Perubahan untuk menimpa dokumen ini, atau Batal untuk keluar tanpa menyimpan.</span></p>
+<p id="baModeEdit" class="hidden text-xs md:text-sm font-semibold text-blue-800 bg-blue-50 border border-blue-300 rounded-lg px-3 py-2 mb-4"><i class="fa-solid fa-pen-to-square"></i> <span id="baModeEditTeks"></span></p>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
 <div><label class="dk-lbl" for="baTanggal">Tanggal pelaksanaan</label><input id="baTanggal" type="date" class="dk-in" oninput="perubahanBA()"></div>
 <div><label class="dk-lbl" for="baJamMulai">Dari pukul</label><input id="baJamMulai" type="time" class="dk-in" oninput="perubahanBA()"></div>
@@ -638,9 +551,9 @@ Pastikan Anda mengklik "Simpan" setelah mengubah data. Perubahan otomatis disink
 <div id="view-shared-dh" class="tab-content max-w-6xl mx-auto hidden mt-2">
 <div id="dhFormWrap" class="bg-white rounded-xl md:rounded-2xl shadow-sm border border-slate-200 p-4 md:p-6">
 <h3 class="text-lg md:text-xl font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-clipboard-list text-blue-600"></i> Daftar Hadir Asesmen</h3>
-<p class="text-slate-500 text-xs md:text-sm mt-1 mb-3">Yang wajib diisi: <b>Ruang</b>, <b>Mata Pelajaran</b>, dan <b>Tanggal Dokumen</b>. Daftar siswa diambil otomatis dari Data Peserta berdasarkan ruang. <b>Centang siswa yang hadir</b>: tanda tangan siswa yang dicentang tercetak otomatis, yang tidak dicentang dibiarkan kosong. Tanda tangan pengawas diambil dari Data Guru. Setelah itu klik <b>Simpan</b> dan <b>Cetak</b>. Form ini selalu membuat dokumen baru; foto/scan diunggah lewat tombol <b>Upload</b> pada daftar <b>Daftar Hadir Tersimpan</b> di bawah.</p>
+<p class="text-slate-500 text-xs md:text-sm mt-1 mb-3">Isi data wajib (*), centang siswa yang hadir, klik <b>Simpan</b>, lalu <b>Cetak</b>. Unggah hasil scan lewat tombol <b>Upload</b> pada daftar di bawah.</p>
 <p id="dhInfoAdm" class="text-[11px] md:text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4">Memuat data Administrasi...</p>
-<p id="dhModeEdit" class="hidden text-xs md:text-sm font-semibold text-blue-800 bg-blue-50 border border-blue-300 rounded-lg px-3 py-2 mb-4"><i class="fa-solid fa-pen-to-square"></i> <span id="dhModeEditTeks"></span><span class="block font-normal text-[11px] md:text-xs text-blue-700">Klik Simpan Perubahan untuk menimpa dokumen ini, atau Batal untuk keluar tanpa menyimpan.</span></p>
+<p id="dhModeEdit" class="hidden text-xs md:text-sm font-semibold text-blue-800 bg-blue-50 border border-blue-300 rounded-lg px-3 py-2 mb-4"><i class="fa-solid fa-pen-to-square"></i> <span id="dhModeEditTeks"></span></p>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
 <div><label class="dk-lbl" for="dhTanggal">Hari / Tanggal <span class="font-normal text-slate-400">(opsional)</span></label><input id="dhTanggal" type="date" class="dk-in" oninput="perubahanDH()"></div>
 <div><label class="dk-lbl" for="dhJamMulai">Waktu mulai <span class="font-normal text-slate-400">(opsional)</span></label><input id="dhJamMulai" type="time" class="dk-in" oninput="perubahanDH()"></div>
@@ -662,7 +575,7 @@ Pastikan Anda mengklik "Simpan" setelah mengubah data. Perubahan otomatis disink
 </div>
 </div>
 <div id="dhDaftarHadirSiswa" onchange="dhCentang(event)" class="border border-slate-200 rounded-lg divide-y divide-slate-100 max-h-80 overflow-auto custom-scrollbar bg-white"><p class="px-3 py-4 text-xs text-slate-400 text-center">Pilih ruang untuk menampilkan daftar siswa.</p></div>
-<p class="text-[11px] text-slate-500 mt-1"><i class="fa-solid fa-signature text-emerald-500"></i> = tanda tangan siswa tersedia. <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> = belum ada tanda tangan tersimpan (diisi admin di Data Peserta); kolomnya tercetak kosong.</p>
+<p class="text-[11px] text-slate-500 mt-1"><i class="fa-solid fa-signature text-emerald-500"></i> = tanda tangan tersedia. <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> = belum ada (dicetak kosong).</p>
 </div>
 </div>
 <p id="dhPeringatan" class="hidden text-[11px] md:text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-4"></p>
@@ -721,7 +634,6 @@ Pastikan Anda mengklik "Simpan" setelah mengubah data. Perubahan otomatis disink
 </div>
 BELUM MENGERJAKAN
 </h3>
-<p class="text-slate-500 text-[10px] md:text-sm mt-1 sm:ml-12 md:ml-13">Pilih Kategori dan Mata Pelajaran untuk memantau.</p>
 </div>
 
 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
@@ -757,7 +669,6 @@ BELUM MENGERJAKAN
 </div>
 Rekap Hasil Ujian
 </h3>
-<p class="text-slate-500 text-[10px] md:text-sm mt-1 sm:ml-12 md:ml-13">Tabel aman dengan pewarnaan nilai kondisional.</p>
 </div>
 
 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
@@ -1204,10 +1115,10 @@ ov = document.createElement('div');
 ov.id = 'examOverlay';
 ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:#ffffff;display:none;flex-direction:column;';
 var bar = document.createElement('div');
-bar.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 12px;background:#2563eb;color:#ffffff;font:600 14px sans-serif;';
+bar.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0584c6;color:#ffffff;font:600 14px sans-serif;';
 var btnBack = document.createElement('button');
 btnBack.type = 'button'; btnBack.id = 'examBack'; btnBack.textContent = '\u2190 Kembali';
-btnBack.style.cssText = 'background:#ffffff;color:#2563eb;border:0;border-radius:8px;padding:6px 12px;font-weight:700;';
+btnBack.style.cssText = 'background:#ffffff;color:#0584c6;border:0;border-radius:8px;padding:6px 12px;font-weight:700;';
 var ttl = document.createElement('span');
 ttl.id = 'examTitle'; ttl.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
 var btnDirect = document.createElement('button');
@@ -1228,7 +1139,7 @@ kp.textContent = 'Kembali ke portal? Jawaban yang belum dikirim bisa hilang.';
 kp.style.cssText = 'margin:0 0 16px 0;color:#1e293b;font-size:15px;font-weight:600;';
 var kBatal = document.createElement('button');
 kBatal.type = 'button'; kBatal.textContent = 'Lanjut Mengerjakan';
-kBatal.style.cssText = 'background:#2563eb;color:#ffffff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;margin-right:8px;';
+kBatal.style.cssText = 'background:#0584c6;color:#ffffff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;margin-right:8px;';
 var kYa = document.createElement('button');
 kYa.type = 'button'; kYa.textContent = 'Kembali';
 kYa.style.cssText = 'background:#e2e8f0;color:#334155;border:0;border-radius:10px;padding:10px 14px;font-weight:700;';
@@ -1319,6 +1230,7 @@ renderMenu(); openTab(currentTab);
 }
 
 function logout() {
+tutupSidebar(); rekapNilai = {}; rekapWaktu = 0;
 localStorage.removeItem('smpn8_token'); localStorage.removeItem('smpn8_user'); localStorage.removeItem('smpn8_tab'); currentUser = null; document.getElementById('loginForm').reset();
 var modes = ['Siswa', 'Guru', 'Admin'];
 for (var i = 0; i < modes.length; i++) {
@@ -1327,6 +1239,73 @@ if(p) p.type = 'password'; if(eye) eye.className = 'fa-solid fa-eye';
 }
 document.getElementById('loginError').classList.add('hidden'); document.getElementById('dashboard-page').classList.add('hidden');
 switchLoginMode('siswa'); document.getElementById('login-page').style.display = 'flex';
+}
+
+// ==== SIDEBAR (tersembunyi; menutup otomatis saat menu dipilih, klik latar, atau tombol Esc) ====
+function bukaSidebar() {
+document.body.classList.add('sb-buka');
+var sb = document.getElementById('sidebar'), bt = document.getElementById('btnSidebar');
+if (sb) sb.setAttribute('aria-hidden', 'false'); if (bt) bt.setAttribute('aria-expanded', 'true');
+}
+function tutupSidebar() {
+document.body.classList.remove('sb-buka');
+var sb = document.getElementById('sidebar'), bt = document.getElementById('btnSidebar');
+if (sb) sb.setAttribute('aria-hidden', 'true'); if (bt) bt.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && document.body.classList.contains('sb-buka')) tutupSidebar(); });
+
+// ==== REKAP DASHBOARD (admin & guru): enam angka, dimuat paralel dari fungsi server yang sudah ada ====
+var REKAP_ITEM = [
+{ k: 'guru', label: 'Jumlah Guru', ikon: 'fa-chalkboard-user' },
+{ k: 'siswa', label: 'Jumlah Siswa', ikon: 'fa-users' },
+{ k: 'mapel', label: 'Jumlah Mapel', ikon: 'fa-book' },
+{ k: 'link', label: 'Jumlah Link Ujian', ikon: 'fa-link' },
+{ k: 'ba', label: 'Berita Acara Tersimpan', ikon: 'fa-file-signature' },
+{ k: 'dh', label: 'Daftar Hadir Tersimpan', ikon: 'fa-clipboard-list' }
+];
+var rekapNilai = {}, rekapWaktu = 0, rekapJalan = false;
+
+function rekapTampil() {
+if (!currentUser) return;
+var el = document.getElementById(currentUser.role === 'admin' ? 'rekapAdmin' : 'rekapGuru');
+if (!el) return;
+var h = '';
+for (var i = 0; i < REKAP_ITEM.length; i++) {
+var it = REKAP_ITEM[i], v = rekapNilai[it.k];
+h += '<div class="rekap-kartu"><div class="rekap-ikon"><i class="fa-solid ' + it.ikon + '"></i></div><div><div class="rekap-angka">' +
+(v === undefined ? '<i class="fa-solid fa-spinner fa-spin text-base text-slate-300"></i>' : (v === null ? '-' : v)) +
+'</div><div class="rekap-label">' + it.label + '</div></div></div>';
+}
+el.innerHTML = h;
+}
+
+function muatRekapDashboard() {
+if (typeof google === 'undefined' || !google.script || !currentUser) return;
+rekapTampil();
+if (rekapJalan || (Date.now() - rekapWaktu < 15000)) return;
+rekapJalan = true; rekapWaktu = Date.now();
+var admin = currentUser.role === 'admin', sisa = REKAP_ITEM.length, gagal = false;
+function selesai(k, v) {
+rekapNilai[k] = v; if (v === null) gagal = true;
+if (currentTab === 'admin-home' || currentTab === 'guru-home') rekapTampil();
+if (--sisa === 0) { rekapJalan = false; if (gagal) rekapWaktu = 0; }
+}
+function gagalPanggil(k) { return function() { selesai(k, null); }; }
+google.script.run.withSuccessHandler(function(d) { selesai('guru', d ? d.length : 0); }).withFailureHandler(gagalPanggil('guru'))[admin ? 'getDataGuruAdmin' : 'getDaftarGuru']();
+google.script.run.withSuccessHandler(function(d) {
+var n = 0;
+if (admin) { for (var i = 0; i < (d ? d.length : 0); i++) { if (String(d[i][1] === null || d[i][1] === undefined ? '' : d[i][1]).trim() !== '') n++; } }
+else { n = d ? d.length : 0; }
+selesai('siswa', n);
+}).withFailureHandler(gagalPanggil('siswa'))[admin ? 'getSemuaDataPeserta' : 'getPesertaRuang']();
+muatDaftarMapel(function() { selesai('mapel', daftarMapelGabungan().length); });
+google.script.run.withSuccessHandler(function(d) {
+var n = 0;
+for (var j in (d || {})) { if (!Object.prototype.hasOwnProperty.call(d, j)) continue; for (var m in d[j]) { if (Object.prototype.hasOwnProperty.call(d[j], m) && String(d[j][m] || '').trim() !== '') n++; } }
+selesai('link', n);
+}).withFailureHandler(gagalPanggil('link')).getAllLinks();
+google.script.run.withSuccessHandler(function(d) { selesai('ba', d ? d.length : 0); }).withFailureHandler(gagalPanggil('ba')).getListBeritaAcara();
+google.script.run.withSuccessHandler(function(d) { selesai('dh', d ? d.length : 0); }).withFailureHandler(gagalPanggil('dh')).getListDaftarHadir();
 }
 
 function renderMenu() {
@@ -1363,9 +1342,9 @@ menus.push({ id: 'student-status', label: 'Status Pengerjaan', icon: 'fa-solid f
 for (var i = 0; i < menus.length; i++) {
 (function(menu) {
 var btn = document.createElement('button'); var isActive = (currentTab === menu.id);
-btn.className = 'flex items-center gap-2 px-4 py-2 rounded-full transition-all text-sm font-bold whitespace-nowrap outline-none border ' + (isActive ? 'bg-blue-100 text-blue-700 border-blue-200 shadow-sm' : 'bg-transparent text-slate-500 border-transparent hover:bg-slate-100 hover:text-slate-700');
-btn.innerHTML = '<i class="' + menu.icon + ' ' + (isActive ? 'text-blue-600' : 'text-slate-400') + '"></i> <span>' + menu.label + '</span>';
-btn.onclick = function() { openTab(menu.id); }; navMenu.appendChild(btn);
+btn.className = 'sb-item' + (isActive ? ' aktif' : ''); if (isActive) btn.setAttribute('aria-current', 'page');
+btn.innerHTML = '<i class="' + menu.icon + '"></i><span>' + menu.label + '</span>';
+btn.onclick = function() { tutupSidebar(); openTab(menu.id); }; navMenu.appendChild(btn);
 })(menus[i]);
 }
 }
@@ -1383,7 +1362,7 @@ else if (tabId === 'student-status') { displayTitle = "STATUS PENGERJAAN"; docum
 else { document.getElementById('view-student').classList.add('active'); document.getElementById('bannerTitleStudent').innerText = tabId; renderStudentGrid(tabId); }
 }
 else if (currentUser.role === 'guru') {
-if (tabId === 'guru-home') { displayTitle = 'DASHBOARD'; document.getElementById('view-guru-home').classList.add('active'); }
+if (tabId === 'guru-home') { displayTitle = 'DASHBOARD'; document.getElementById('view-guru-home').classList.add('active'); muatRekapDashboard(); }
 else if (tabId === 'shared-belum') { displayTitle = 'BELUM MENGERJAKAN'; document.getElementById('view-shared-belum').classList.add('active'); loadBelumMengerjakan(); }
 else if (tabId === 'shared-hasil') { displayTitle = 'HASIL UJIAN'; document.getElementById('view-shared-hasil').classList.add('active'); loadHasilUjian(); }
 else if (tabId === 'guru-analisis') { displayTitle = 'ANALISIS HASIL'; document.getElementById('view-guru-analisis').classList.add('active'); loadAnalisisData(); }
@@ -1392,7 +1371,7 @@ else if (tabId === 'shared-ba') { displayTitle = 'BERITA ACARA'; document.getEle
 else if (tabId === 'shared-dh') { displayTitle = 'DAFTAR HADIR'; document.getElementById('view-shared-dh').classList.add('active'); siapkanHalamanDH(tabLama !== tabId); }
 }
 else if (currentUser.role === 'admin') {
-if (tabId === 'admin-home') { displayTitle = 'DASHBOARD'; document.getElementById('view-admin-home').classList.add('active'); }
+if (tabId === 'admin-home') { displayTitle = 'DASHBOARD'; document.getElementById('view-admin-home').classList.add('active'); muatRekapDashboard(); }
 else if (tabId === 'admin-guru') { displayTitle = 'DATA GURU'; document.getElementById('view-admin-guru').classList.add('active'); loadAdminGuru(); }
 else if (tabId === 'admin-peserta') { displayTitle = 'DATA PESERTA'; document.getElementById('view-admin-peserta').classList.add('active'); loadAdminPesertaData(); }
 else if (tabId === 'admin-kartu') { displayTitle = 'CETAK KARTU PESERTA'; document.getElementById('view-admin-kartu').classList.add('active'); siapkanHalamanKartu(); }
@@ -2343,7 +2322,7 @@ h += '<tr class="hover:bg-slate-50"><td class="px-3 py-2 text-center text-slate-
 '<button type="button" onclick="hapusGuruKlik(' + i + ')" title="Hapus" class="px-2 py-1.5 rounded-md border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 text-xs"><i class="fa-solid fa-trash-can"></i></button></td></tr>';
 }
 tbody.innerHTML = h;
-info.innerText = listGuruAdmin.length + ' guru, ' + punya + ' sudah memiliki tanda tangan. Perubahan tersimpan langsung di sheet DataGuru dan Drive.';
+info.innerText = listGuruAdmin.length + ' guru, ' + punya + ' sudah memiliki tanda tangan.';
 }
 
 // ---- Tambah / Ubah / Lihat guru (satu jendela, tiga mode) ----
@@ -2964,7 +2943,7 @@ function renderFormAdministrasi() {
 var container = document.getElementById('settingContent');
 var inputCls = 'w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 outline-none text-xs md:text-sm transition-all hover:border-slate-300 disabled:opacity-60 disabled:cursor-not-allowed';
 var html = '<h4 class="font-bold text-base md:text-lg text-slate-800 mb-1 border-b border-slate-100 pb-2 md:pb-3">Administrasi</h4>' +
-'<p class="text-slate-500 text-xs md:text-sm mb-1 mt-2">Data di sini menjadi acuan untuk halaman lain (Cetak Kartu, Berita Acara, Daftar Hadir). Nama Asesmen otomatis mengisi kegiatan pada Berita Acara dan kalimat pembuka Daftar Hadir. Tersimpan otomatis ke server saat pindah kotak.</p>' +
+'<p class="text-slate-500 text-xs md:text-sm mb-1 mt-2">Acuan untuk Kartu, Berita Acara, dan Daftar Hadir. Tersimpan otomatis saat pindah kotak.</p>' +
 '<p id="admStatus" class="text-xs text-slate-500 mb-4">Memuat data dari server...</p>' +
 '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-5">';
 for (var i = 0; i < ADM_FIELD_TEKS.length; i++) {
@@ -2978,7 +2957,7 @@ html += '<div><label class="block text-xs md:text-sm font-bold text-slate-700 mb
 '<div class="flex items-center gap-3 flex-wrap p-2 bg-slate-50 border border-slate-200 rounded-lg">' +
 '<img id="adm_prev_' + g.key + '" src="' + g.file + cacheUlang + '" alt="" class="hidden h-12 border border-slate-200 rounded bg-white">' +
 '<span id="adm_ket_' + g.key + '" class="text-[11px] md:text-xs text-slate-500">Memeriksa file...</span></div>' +
-'<p class="text-[11px] text-slate-500 mt-1">Unggah file bernama <b>' + g.file + '</b> ke GitHub, satu folder dengan index.html dan logo.png.</p></div>';
+'<p class="text-[11px] text-slate-500 mt-1">File <b>' + g.file + '</b> di GitHub, satu folder dengan index.html.</p></div>';
 }
 html += '</div>';
 container.innerHTML = html;
@@ -3310,7 +3289,7 @@ wadah.innerHTML = '<div class="dk-pad"><canvas width="' + W + '" height="' + H +
 '<label class="bg-white border border-slate-300 text-slate-700 px-3 py-1.5 rounded-lg font-semibold text-xs flex items-center gap-1.5 hover:bg-slate-50 transition cursor-pointer"><i class="fa-solid fa-image"></i> Unggah gambar TTD<input type="file" accept="image/*" class="hidden"></label>' +
 '<button type="button" data-a="terakhir" class="hidden bg-white border border-blue-200 text-blue-700 px-3 py-1.5 rounded-lg font-semibold text-xs flex items-center gap-1.5 hover:bg-blue-50 transition"><i class="fa-solid fa-clock-rotate-left"></i> Pakai TTD terakhir</button>' +
 '</div>' +
-'<p class="text-[11px] text-slate-500 mt-1">Gambar tanda tangan dengan jari, mouse, atau pena layar sentuh pada kotak di atas. Bisa juga mengunggah foto tanda tangan di kertas putih.</p>';
+'<p class="text-[11px] text-slate-500 mt-1">Gambar pada kotak di atas, atau unggah foto tanda tangan di kertas putih.</p>';
 var canvas = wadah.querySelector('canvas');
 var label = wadah.querySelector('.dk-pad-label');
 var ctx = canvas.getContext('2d');
@@ -3742,7 +3721,7 @@ function gantiHalamanDH(n) { halamanDH = n; renderListDH(); }
 // ======================= BERITA ACARA =======================
 function infoAdmBA() {
 var e = dkEl('baInfoAdm'); if (!e) return;
-e.innerHTML = 'Diambil otomatis dari Setting Ujian &rsaquo; Administrasi: Tahun Ajaran <b>' + esc(admDok.tahun || '-') + '</b> &bull; Nama Asesmen (kegiatan) <b>' + esc(admDok.namaAsesmen || '-') + '</b> &bull; Proktor <b>' + esc(admDok.proktor || '-') + '</b> &bull; Penanggung Jawab <b>' + esc(admDok.kepsek || '-') + '</b>.';
+e.innerHTML = 'Dari Administrasi: Tahun Ajaran <b>' + esc(admDok.tahun || '-') + '</b> &bull; Nama Asesmen (kegiatan) <b>' + esc(admDok.namaAsesmen || '-') + '</b> &bull; Proktor <b>' + esc(admDok.proktor || '-') + '</b> &bull; Penanggung Jawab <b>' + esc(admDok.kepsek || '-') + '</b>.';
 }
 
 function siapkanHalamanBA(pindahMenu) {
@@ -4163,7 +4142,7 @@ else { e.className = 'text-[11px] md:text-xs text-amber-800 bg-amber-50 border b
 
 function infoAdmDH() {
 var e = dkEl('dhInfoAdm'); if (!e) return;
-e.innerHTML = 'Diambil otomatis dari Setting Ujian &rsaquo; Administrasi: Nama Asesmen <b>' + esc(admDok.namaAsesmen || '-') + '</b> &bull; Tahun Ajaran <b>' + esc(admDok.tahun || '-') + '</b>. Tanda tangan Kepala Sekolah (<b>' + esc(admDok.kepsek || '-') + '</b>) dan Proktor (<b>' + esc(admDok.proktor || '-') + '</b>) ikut tercetak otomatis.';
+e.innerHTML = 'Dari Administrasi: Nama Asesmen <b>' + esc(admDok.namaAsesmen || '-') + '</b> &bull; Tahun Ajaran <b>' + esc(admDok.tahun || '-') + '</b>.';
 }
 
 function isiDropdownRuangDH() {
