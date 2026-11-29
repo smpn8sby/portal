@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Portal Asesmen SMPN 8 SBY</title>
 <link rel="icon" href="logo.png">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -230,6 +230,26 @@ body.sb-buka .sb-overlay{opacity:1;visibility:visible;}
 .mon-cat{margin:.65rem 0 0;padding:0;list-style:none;font-size:.75rem;font-weight:600;color:#b91c1c;display:flex;flex-direction:column;gap:.15rem;}
 .mon-cat li:before{content:"\2022";margin-right:.4rem;}
 .mon-muat{color:#cbd5e1;font-size:1.1rem;padding:.4rem 0;}
+/* ==== Perbaikan layar HP: tata letak tidak boleh bergeser/terpotong, aksi daftar satu baris ==== */
+html,body{height:100%;max-width:100%;overflow-x:hidden;overscroll-behavior:none;}
+#dashboard-page{position:fixed;top:0;left:0;width:100%;max-width:100%;height:100%;height:100dvh;overflow:hidden;}
+#dashboard-page > *{min-width:0;}
+#mainContentArea{min-width:0;overflow-x:hidden;padding-bottom:calc(2rem + env(safe-area-inset-bottom,0px));padding-left:max(.75rem,env(safe-area-inset-left,0px));padding-right:max(.75rem,env(safe-area-inset-right,0px));}
+@media (min-width:768px){#mainContentArea{padding-left:max(2rem,env(safe-area-inset-left,0px));padding-right:max(2rem,env(safe-area-inset-right,0px));}}
+#dashboard-page .app-header{padding-top:max(.75rem,env(safe-area-inset-top,0px));padding-left:max(.75rem,env(safe-area-inset-left,0px));padding-right:max(.75rem,env(safe-area-inset-right,0px));}
+@media (min-width:768px){#dashboard-page .app-header{padding-top:max(1rem,env(safe-area-inset-top,0px));padding-left:max(1rem,env(safe-area-inset-left,0px));padding-right:max(1rem,env(safe-area-inset-right,0px));}}
+#login-page{min-height:0;height:100%;height:100dvh;overflow-y:auto;padding-top:max(1rem,env(safe-area-inset-top,0px));padding-bottom:max(1rem,env(safe-area-inset-bottom,0px));}
+#login-page > div{margin-top:auto;margin-bottom:auto;}
+.sidebar{padding-bottom:env(safe-area-inset-bottom,0px);}
+[class*="max-h-[92vh]"]{max-height:92dvh !important;}
+.aksi-wrap{display:flex;align-items:center;flex-wrap:nowrap;gap:.25rem;white-space:nowrap;}
+.aksi-isi{display:none;align-items:center;flex-wrap:nowrap;gap:.25rem;}
+.aksi-wrap.buka .aksi-isi{display:inline-flex;}
+.aksi-toggle{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .5rem;border:1px solid #cbd5e1;border-radius:.375rem;background:#fff;color:#334155;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;}
+.aksi-toggle i{transition:transform .2s;}
+.aksi-wrap.buka .aksi-toggle i{transform:rotate(180deg);}
+.aksi-teks{display:none;}
+@media (min-width:769px){.aksi-isi{display:inline-flex;}.aksi-toggle{display:none;}.aksi-teks{display:inline;}}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-hidden no-select">
@@ -1265,8 +1285,14 @@ btnText.classList.remove('hidden'); spinner.style.display = 'none'; document.get
 function showError(msg) { document.getElementById('loginErrorText').innerText = msg; document.getElementById('loginError').classList.remove('hidden'); }
 function finalizeLogin(defaultTab) { localStorage.setItem('smpn8_user', JSON.stringify(currentUser)); currentTab = defaultTab; localStorage.setItem('smpn8_tab', currentTab); showDashboard(); }
 
+function resetGeserHalaman() { try { window.scrollTo(0, 0); document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0; } catch (e) {} }
+window.addEventListener('resize', resetGeserHalaman);
+window.addEventListener('orientationchange', resetGeserHalaman);
+window.addEventListener('pageshow', resetGeserHalaman);
+window.addEventListener('scroll', function() { if (window.pageXOffset || window.pageYOffset) resetGeserHalaman(); });
 function showDashboard() {
 if (!currentUser || !currentUser.role) { logout(); return; }
+resetGeserHalaman();
 
 document.getElementById('login-page').style.display = 'none'; document.getElementById('dashboard-page').classList.remove('hidden');
 var roleText = currentUser.role === 'admin' ? 'Administrator' : (currentUser.role === 'guru' ? 'Pengajar' : 'Kelas: ' + currentUser.kelas);
@@ -3814,7 +3840,10 @@ return r.fileUrl ? '<a href="' + esc(r.fileUrl) + '" target="_blank" rel="noopen
 
 var kelasTombolKecil = 'px-2 py-1 rounded-md border text-[11px] font-semibold inline-flex items-center gap-1 transition active:scale-95 whitespace-nowrap ';
 function tombolAksi(fungsi, id, ikon, teks, warna) {
-return '<button onclick="' + fungsi + '(\'' + esc(id) + '\')" class="' + kelasTombolKecil + warna + '"><i class="fa-solid ' + ikon + '"></i> ' + teks + '</button>';
+return '<button type="button" onclick="' + fungsi + '(\'' + esc(id) + '\')" title="' + teks + '" aria-label="' + teks + '" class="' + kelasTombolKecil + warna + '"><i class="fa-solid ' + ikon + '"></i><span class="aksi-teks">' + teks + '</span></button>';
+}
+function bungkusAksi(isi) {
+return '<div class="aksi-wrap"><button type="button" class="aksi-toggle" onclick="this.parentNode.classList.toggle(\'buka\')" aria-label="Tampilkan atau sembunyikan tombol aksi">Aksi <i class="fa-solid fa-chevron-down"></i></button><div class="aksi-isi">' + isi + '</div></div>';
 }
 
 function perluDiisi(pesan, idField) {
@@ -4110,13 +4139,13 @@ var r = cocok[i];
 h += '<tr class="hover:bg-slate-50"><td class="px-3 py-2 whitespace-nowrap">' + esc(teksTanggalJadwal(r.tanggal)) + '<div class="text-[10px] text-slate-400">' + esc(r.jamMulai) + ' - ' + esc(r.jamSelesai) + '</div></td>' +
 '<td class="px-3 py-2 text-center font-bold">' + esc(r.ruang) + '</td><td class="px-3 py-2">' + esc(r.mapel) + '</td>' +
 '<td class="px-3 py-2 text-center whitespace-nowrap">' + esc(r.hadir) + ' / ' + esc(r.tidakHadir) + '</td><td class="px-3 py-2">' + esc(r.pengawas) + '</td>' +
-'<td class="px-3 py-2 whitespace-nowrap">' + tautBerkas(r) + '</td><td class="px-3 py-2"><div class="flex flex-wrap gap-1">' +
+'<td class="px-3 py-2 whitespace-nowrap">' + tautBerkas(r) + '</td><td class="px-3 py-2">' + bungkusAksi(
 tombolAksi('lihatBA', r.id, 'fa-eye', 'Lihat', 'bg-slate-50 border-slate-300 text-slate-700 hover:bg-slate-100') +
 tombolAksi('editBA', r.id, 'fa-pen-to-square', 'Edit', 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100') +
 tombolAksi('cetakBAdariList', r.id, 'fa-print', 'Cetak', 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100') +
 tombolAksi('unggahDariListBA', r.id, 'fa-cloud-arrow-up', 'Upload', 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50') +
-(admin ? tombolAksi('hapusBA', r.id, 'fa-trash', 'Hapus', 'bg-red-50 border-red-200 text-red-600 hover:bg-red-100') : '') +
-'</div></td></tr>';
+(admin ? tombolAksi('hapusBA', r.id, 'fa-trash', 'Hapus', 'bg-red-50 border-red-200 text-red-600 hover:bg-red-100') : '')) +
+'</td></tr>';
 }
 if (!tampil) h = '<tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">' + (daftarBA.length ? 'Tidak ada data yang cocok.' : 'Belum ada berita acara tersimpan.') + '</td></tr>';
 dkEl('baListBody').innerHTML = h;
@@ -4428,12 +4457,12 @@ var r = cocok[i];
 h += '<tr class="hover:bg-slate-50"><td class="px-3 py-2 whitespace-nowrap">' + esc(teksTanggalJadwal(r.tanggal) || '-') + '</td>' +
 '<td class="px-3 py-2 whitespace-nowrap">' + ((r.jamMulai || r.jamSelesai) ? esc(r.jamMulai || '..') + ' - ' + esc(r.jamSelesai || '..') : '-') + '</td>' +
 '<td class="px-3 py-2 text-center font-bold">' + esc(r.ruang) + '</td><td class="px-3 py-2">' + esc(r.mapel) + '</td><td class="px-3 py-2">' + (esc(r.pengawas) || '-') + '</td>' +
-'<td class="px-3 py-2 whitespace-nowrap">' + tautBerkas(r) + '</td><td class="px-3 py-2"><div class="flex flex-wrap gap-1">' +
+'<td class="px-3 py-2 whitespace-nowrap">' + tautBerkas(r) + '</td><td class="px-3 py-2">' + bungkusAksi(
 tombolAksi('lihatDH', r.id, 'fa-eye', 'Lihat', 'bg-slate-50 border-slate-300 text-slate-700 hover:bg-slate-100') +
 tombolAksi('editDH', r.id, 'fa-pen-to-square', 'Edit', 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100') + tombolAksi('cetakDHdariList', r.id, 'fa-print', 'Cetak', 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100') +
 tombolAksi('unggahDariListDH', r.id, 'fa-cloud-arrow-up', 'Upload', 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50') +
-(admin ? tombolAksi('hapusDH', r.id, 'fa-trash', 'Hapus', 'bg-red-50 border-red-200 text-red-600 hover:bg-red-100') : '') +
-'</div></td></tr>';
+(admin ? tombolAksi('hapusDH', r.id, 'fa-trash', 'Hapus', 'bg-red-50 border-red-200 text-red-600 hover:bg-red-100') : '')) +
+'</td></tr>';
 }
 if (!tampil) h = '<tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">' + (daftarDH.length ? 'Tidak ada data yang cocok.' : 'Belum ada daftar hadir yang tersimpan.') + '</td></tr>';
 dkEl('dhListBody').innerHTML = h;
