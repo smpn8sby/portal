@@ -1331,37 +1331,40 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && doc
 
 // ==== MONITORING (admin): rekap jumlah data + status kevalidan; memakai fungsi server yang sudah ada ====
 var monData = {}, monGagal = {}, monSeri = 0, monWaktu = '';
+var MON_BAGIAN = ['guru', 'peserta', 'mapel', 'ba', 'dh'];
 
 function monMuat() {
 if (typeof google === 'undefined' || !google.script || !currentUser) return;
 var id = ++monSeri; monData = {}; monGagal = {}; monWaktu = '';
-var daftar = [['guru', 'getDataGuruAdmin'], ['peserta', 'getSemuaDataPeserta'], ['mapel', 'getDaftarMapel'], ['link', 'getAllLinks'], ['ba', 'getListBeritaAcara'], ['dh', 'getListDaftarHadir']];
-var sisa = daftar.length;
 function selesai() {
-if (--sisa === 0) { var d = new Date(); monWaktu = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+var d = new Date(); monWaktu = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
 if (currentTab === 'admin-monitor') monRender();
 }
-for (var i = 0; i < daftar.length; i++) {
-(function(k, fn) {
-google.script.run.withSuccessHandler(function(d) { if (id !== monSeri) return; monData[k] = (d === null || d === undefined) ? ((k === 'mapel' || k === 'link') ? {} : []) : d; selesai(); })
-.withFailureHandler(function() { if (id !== monSeri) return; monGagal[k] = true; selesai(); })[fn]();
-})(daftar[i][0], daftar[i][1]);
+google.script.run.withSuccessHandler(function(d) {
+if (id !== monSeri) return;
+for (var i = 0; i < MON_BAGIAN.length; i++) {
+var k = MON_BAGIAN[i];
+if (!d || !d[k] || d[k].gagal) monGagal[k] = true; else monData[k] = d[k];
 }
+selesai();
+}).withFailureHandler(function() {
+if (id !== monSeri) return;
+for (var i = 0; i < MON_BAGIAN.length; i++) monGagal[MON_BAGIAN[i]] = true;
+selesai();
+}).getRingkasanMonitoring();
 monRender();
 }
 
 function monAda(v) { return String(v === null || v === undefined ? '' : v).trim() !== ''; }
 function monAngka(n, label, buruk) { return '<div class="mon-angka' + (buruk ? ' buruk' : '') + '"><b>' + n + '</b><small>' + label + '</small></div>'; }
 function monChip(label, n, buruk) { return '<span class="mon-chip' + (buruk ? ' buruk' : '') + '">' + esc(label) + ' <b>' + n + '</b></span>'; }
-function monKembar(arr) { var c = {}, n = 0; for (var i = 0; i < arr.length; i++) c[arr[i]] = (c[arr[i]] || 0) + 1; for (var k in c) { if (Object.prototype.hasOwnProperty.call(c, k) && c[k] > 1) n++; } return n; }
 function monGagalHasil() { return { ok: false, isi: '', cat: ['Gagal memuat dari server.'] }; }
 function monSebut(arr) { return arr.slice(0, 3).join(', ') + (arr.length > 3 ? ' dan ' + (arr.length - 3) + ' lainnya' : ''); }
 
 function monBangunGuru() {
 if (monGagal.guru) return monGagalHasil();
 var d = monData.guru; if (d === undefined) return null;
-var n = d.length, t = 0, cat = [];
-for (var i = 0; i < n; i++) { if (monAda(d[i][2])) t++; }
+var n = d.n, t = d.t, cat = [];
 if (!n) cat.push('Belum ada data guru.'); else if (t < n) cat.push((n - t) + ' guru belum punya tanda tangan.');
 return { ok: !cat.length, isi: '<div class="mon-angka-grid">' + monAngka(n, 'Data Guru', !n) + monAngka(t, 'Tanda Tangan', n > 0 && t < n) + '</div>', cat: cat };
 }
@@ -1369,14 +1372,7 @@ return { ok: !cat.length, isi: '<div class="mon-angka-grid">' + monAngka(n, 'Dat
 function monBangunPeserta(ps) {
 if (ps === 'gagal') return monGagalHasil();
 if (!ps) return null;
-var s = ps.length, p = 0, k = 0, t = 0, listK = [], listP = [], cat = [];
-for (var i = 0; i < s; i++) {
-var r = ps[i];
-if (monAda(r[2])) { p++; listP.push(String(r[2]).trim().toUpperCase()); }
-if (monAda(r[3])) { k++; listK.push(String(r[3]).trim().toUpperCase()); }
-if (monAda(r[5])) t++;
-}
-var dk = monKembar(listK), dp = monKembar(listP);
+var s = ps.s, p = ps.p, k = ps.k, t = ps.t, dk = ps.dk, dp = ps.dp, cat = [];
 if (!s) cat.push('Belum ada data peserta.');
 else {
 if (p < s) cat.push((s - p) + ' siswa belum punya password.');
@@ -1391,55 +1387,40 @@ return { ok: !cat.length, isi: '<div class="mon-angka-grid">' + monAngka(s, 'Sis
 function monBangunKelas(ps) {
 if (ps === 'gagal') return monGagalHasil();
 if (!ps) return null;
-var peta = {}, tanpa = 0, cat = [], kunci = [];
-for (var i = 0; i < ps.length; i++) {
-var kls = String(ps[i][0] === null || ps[i][0] === undefined ? '' : ps[i][0]).replace(/\s+/g, '').toUpperCase();
-if (!kls) { tanpa++; continue; }
-if (!peta[kls]) { peta[kls] = 0; kunci.push(kls); }
-peta[kls]++;
-}
+var peta = ps.kelas || {}, tanpa = ps.kelasTanpa, cat = [], kunci = [];
+for (var kk in peta) { if (Object.prototype.hasOwnProperty.call(peta, kk)) kunci.push(kk); }
 kunci.sort(function(a, b) { return a.localeCompare(b, 'id', { numeric: true }); });
 var h = '';
 for (var j = 0; j < kunci.length; j++) h += monChip(kunci[j], peta[kunci[j]]);
 if (tanpa) h += monChip('Tanpa kelas', tanpa, true);
-if (!ps.length) cat.push('Belum ada data peserta.'); else if (tanpa) cat.push(tanpa + ' siswa belum punya kelas.');
+if (!ps.s) cat.push('Belum ada data peserta.'); else if (tanpa) cat.push(tanpa + ' siswa belum punya kelas.');
 return { ok: !cat.length, isi: '<div class="mon-chips">' + h + '</div>', cat: cat };
 }
 
 function monBangunRuang(ps) {
 if (ps === 'gagal') return monGagalHasil();
 if (!ps) return null;
-var peta = {}, tanpa = 0, cat = [], kunci = [];
-for (var i = 0; i < ps.length; i++) {
-var rg = String(ps[i][4] === null || ps[i][4] === undefined ? '' : ps[i][4]).trim();
-if (!/^[0-9]+$/.test(rg)) { tanpa++; continue; }
-var no = parseInt(rg, 10);
-if (!peta[no]) { peta[no] = 0; kunci.push(no); }
-peta[no]++;
-}
+var peta = ps.ruang || {}, tanpa = ps.ruangTanpa, cat = [], kunci = [];
+for (var kk in peta) { if (Object.prototype.hasOwnProperty.call(peta, kk)) kunci.push(parseInt(kk, 10)); }
 kunci.sort(function(a, b) { return a - b; });
 var h = '';
 for (var j = 0; j < kunci.length; j++) h += monChip('Ruang ' + kunci[j], peta[kunci[j]]);
 if (tanpa) h += monChip('Tanpa ruang', tanpa, true);
-if (!ps.length) cat.push('Belum ada data peserta.'); else if (tanpa) cat.push(tanpa + ' siswa belum punya nomor ruang.');
+if (!ps.s) cat.push('Belum ada data peserta.'); else if (tanpa) cat.push(tanpa + ' siswa belum punya nomor ruang.');
 return { ok: !cat.length, isi: '<div class="mon-chips">' + h + '</div>', cat: cat };
 }
 
 function monBangunMapel() {
-if (monGagal.mapel || monGagal.link) return monGagalHasil();
-var dm = monData.mapel, dl = monData.link; if (dm === undefined || dl === undefined) return null;
+if (monGagal.mapel) return monGagalHasil();
+var dm = monData.mapel; if (dm === undefined) return null;
 var h = '', cat = [];
 for (var i = 0; i < ASSESSMENT_TYPES.length; i++) {
-var j = ASSESSMENT_TYPES[i], lm = [], lmKunci = {}, ln = dl[j] || {}, adaLink = {}, nLink = 0, belum = [], yatim = 0;
-var src = dm[j] || [];
-for (var a = 0; a < src.length; a++) { var nm = String(src[a]).trim(); if (nm) { lm.push(nm); lmKunci[nm.toLowerCase()] = true; } }
-for (var m in ln) { if (!Object.prototype.hasOwnProperty.call(ln, m) || !monAda(ln[m])) continue; nLink++; adaLink[String(m).trim().toLowerCase()] = true; if (!lmKunci[String(m).trim().toLowerCase()]) yatim++; }
-for (var b = 0; b < lm.length; b++) { if (!adaLink[lm[b].toLowerCase()]) belum.push(lm[b]); }
-var ok = lm.length > 0 && !belum.length && !yatim;
-if (!lm.length) cat.push(j + ': belum ada mata pelajaran.');
-if (belum.length) cat.push(j + ': link belum diisi untuk ' + monSebut(belum) + '.');
-if (yatim) cat.push(j + ': ' + yatim + ' link tanpa mata pelajaran.');
-h += '<div class="mon-baris"><span class="mon-baris-nama">' + esc(j) + '</span><span class="mon-baris-nilai"><b>' + lm.length + '</b> mapel &middot; <b>' + nLink + '</b> link</span><i class="fa-solid ' + (ok ? 'fa-circle-check text-emerald-500' : 'fa-circle-xmark text-red-500') + '"></i></div>';
+var j = ASSESSMENT_TYPES[i], r = dm[j] || { m: 0, l: 0, belum: [], yatim: 0 };
+var ok = r.m > 0 && !r.belum.length && !r.yatim;
+if (!r.m) cat.push(j + ': belum ada mata pelajaran.');
+if (r.belum.length) cat.push(j + ': link belum diisi untuk ' + monSebut(r.belum) + '.');
+if (r.yatim) cat.push(j + ': ' + r.yatim + ' link tanpa mata pelajaran.');
+h += '<div class="mon-baris"><span class="mon-baris-nama">' + esc(j) + '</span><span class="mon-baris-nilai"><b>' + r.m + '</b> mapel &middot; <b>' + r.l + '</b> link</span><i class="fa-solid ' + (ok ? 'fa-circle-check text-emerald-500' : 'fa-circle-xmark text-red-500') + '"></i></div>';
 }
 return { ok: !cat.length, isi: h, cat: cat };
 }
@@ -1447,8 +1428,7 @@ return { ok: !cat.length, isi: h, cat: cat };
 function monBangunDok(k, labelUnggah) {
 if (monGagal[k]) return monGagalHasil();
 var d = monData[k]; if (d === undefined) return null;
-var n = d.length, u = 0, cat = [];
-for (var i = 0; i < n; i++) { if (monAda(d[i].fileUrl)) u++; }
+var n = d.n, u = d.u, cat = [];
 if (!n) cat.push('Belum ada ' + (k === 'ba' ? 'berita acara' : 'daftar hadir') + ' tersimpan.'); else if (u < n) cat.push((n - u) + ' belum diunggah.');
 return { ok: !cat.length, isi: '<div class="mon-angka-grid">' + monAngka(n, 'Tersimpan', !n) + monAngka(u, labelUnggah, n > 0 && u < n) + '</div>', cat: cat };
 }
@@ -1464,7 +1444,7 @@ function monRender() {
 var el = dkEl('monGrid'), rg = dkEl('monRingkas'); if (!el || !rg) return;
 var ps = null;
 if (monGagal.peserta) ps = 'gagal';
-else if (monData.peserta !== undefined) { ps = []; for (var i = 0; i < monData.peserta.length; i++) { if (monAda(monData.peserta[i][1])) ps.push(monData.peserta[i]); } }
+else if (monData.peserta !== undefined) ps = monData.peserta;
 var bagian = [
 ['fa-chalkboard-user', 'Guru', monBangunGuru()],
 ['fa-users', 'Peserta', monBangunPeserta(ps)],
@@ -2942,7 +2922,7 @@ function simpanCacheMapel() {
 try { localStorage.setItem('smpn8_mapel', JSON.stringify(daftarMapel)); } catch (e) {}
 }
 
-function muatDaftarMapel(sesudah) {
+function muatDaftarMapel(sesudah, segar) {
 if (typeof google === 'undefined' || !google.script) return;
 google.script.run.withSuccessHandler(function(data) {
 var baru = data || {};
@@ -2952,7 +2932,7 @@ if (berubah && currentUser && currentUser.role === 'student' && ASSESSMENT_TYPES
 if (sesudah) sesudah(berubah);
 }).withFailureHandler(function() {
 if (sesudah) sesudah(false);
-}).getDaftarMapel();
+}).getDaftarMapel(segar === true);
 }
 
 function tambahMapelBaru(jenis, nama) {
@@ -3059,7 +3039,7 @@ function simpanCacheJadwal() {
 try { localStorage.setItem('smpn8_jadwal', JSON.stringify(dataJadwal)); } catch (e) {}
 }
 
-function muatJadwal(sesudah) {
+function muatJadwal(sesudah, segar) {
 if (typeof google === 'undefined' || !google.script) return;
 google.script.run.withSuccessHandler(function(data) {
 var baru = data || {};
@@ -3068,7 +3048,7 @@ dataJadwal = baru; simpanCacheJadwal();
 if (sesudah) sesudah(berubah);
 }).withFailureHandler(function() {
 if (sesudah) sesudah(false);
-}).getAllJadwal();
+}).getAllJadwal(segar === true);
 }
 
 function simpanJadwalInstan(jenis, mapel, tgl, jam) {
@@ -3231,8 +3211,11 @@ if (feedback && document.getElementById('syncIcon')) document.getElementById('sy
 
 if (typeof google === 'undefined' || !google.script) return;
 
-muatDaftarMapel(function(berubah) { if (feedback && berubah && currentTab === 'admin-setting') renderAdminSettingTabs(); });
-if (feedback) muatJadwal(function(berubah) { if (berubah && currentTab === 'admin-setting' && activeSettingType !== 'Administrasi') renderAdminSettingForm(activeSettingType); });
+// Siswa: satu panggilan untuk daftar mapel dan link (mengurangi beban server saat banyak siswa login bersamaan)
+if (!feedback && currentUser && currentUser.role === 'student') { muatDataAwalSiswa(); return; }
+
+muatDaftarMapel(function(berubah) { if (feedback && berubah && currentTab === 'admin-setting') renderAdminSettingTabs(); }, feedback);
+if (feedback) muatJadwal(function(berubah) { if (berubah && currentTab === 'admin-setting' && activeSettingType !== 'Administrasi') renderAdminSettingForm(activeSettingType); }, true);
 
 google.script.run.withSuccessHandler(function(dataLinks) {
 cachedLinks = dataLinks || {};
@@ -3247,7 +3230,20 @@ if (feedback) {
 if (document.getElementById('syncIcon')) document.getElementById('syncIcon').classList.remove('fa-spin');
 showToast("Gagal menyinkronkan data.", "error");
 }
-}).getAllLinks();
+}).getAllLinks(feedback);
+}
+
+function muatDataAwalSiswa() {
+if (typeof google === 'undefined' || !google.script) return;
+google.script.run.withSuccessHandler(function(d) {
+d = d || {};
+var baru = d.mapel || {};
+var berubah = JSON.stringify(baru) !== JSON.stringify(daftarMapel);
+daftarMapel = baru; simpanCacheMapel();
+cachedLinks = d.links || {};
+try { localStorage.setItem('smpn8_links', JSON.stringify(cachedLinks)); } catch (e) {}
+if (berubah && currentUser && currentUser.role === 'student' && ASSESSMENT_TYPES.indexOf(currentTab) !== -1) renderStudentGrid(currentTab);
+}).withFailureHandler(function() {}).getDataAwalSiswa();
 }
 
 function toggleMapelDetail(id) {
