@@ -7,6 +7,8 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://docs.google.com">
+<link rel="preconnect" href="https://www.gstatic.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
 <style>
@@ -891,6 +893,8 @@ Rekap Hasil Ujian
 // ===== ADAPTER API: menggantikan google.script.run dengan fetch ke Apps Script =====
 // GANTI URL di bawah dengan URL Web App /exec Anda
 var API_URL = 'https://script.google.com/macros/s/AKfycbwRYdIi1mGy0wrb7R7ugSnI2JtAZf1HVD2n0TURyABb_Qtqh5g88UhF--KYUEtXk15hbA/exec';
+// Penanda: true selama layar ujian (examOverlay) terbuka. Selama true, semua permintaan/pengulangan latar belakang siswa dihentikan.
+var ujianSedangDibuka = false;
 (function () {
   // Jika dijalankan di dalam Apps Script asli, pakai google.script.run bawaan
   if (window.google && window.google.script && window.google.script.run) return;
@@ -961,9 +965,9 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwRYdIi1mGy0wrb7R7ugSnI2J
           function coba() {
             percobaan++;
             kirim(isi, aturan.batas).then(terima, function (err) {
-              if (percobaan <= aturan.ulang) {
+              if (percobaan <= aturan.ulang && !ujianSedangDibuka) {
                 // jeda bertahap + acak, supaya ratusan perangkat tidak mengulang pada detik yang sama
-                setTimeout(coba, (percobaan === 1 ? 1500 : 3500) + Math.floor(Math.random() * 1200));
+                setTimeout(function () { if (ujianSedangDibuka) gagal(err); else coba(); }, (percobaan === 1 ? 1500 : 3500) + Math.floor(Math.random() * 1200));
                 return;
               }
               gagal(err);
@@ -1073,7 +1077,9 @@ passInput.type = 'password'; eyeIcon.classList.replace('fa-eye-slash', 'fa-eye')
 }
 }
 
+var examNoticeTimer = null;
 function bukaFormUjian(url, judul) {
+ujianSedangDibuka = true;
 var tautan = String(url).trim();
 if (tautan.indexOf('docs.google.com/forms') !== -1 && tautan.indexOf('embedded=true') === -1) {
 tautan += (tautan.indexOf('?') === -1 ? '?' : '&') + 'embedded=true';
@@ -1096,7 +1102,10 @@ btnDirect.style.cssText = 'background:rgba(255,255,255,0.2);color:#ffffff;border
 bar.appendChild(btnBack); bar.appendChild(ttl); bar.appendChild(btnDirect);
 var fr = document.createElement('iframe');
 fr.id = 'examFrame'; fr.style.cssText = 'flex:1 1 auto;min-height:0;border:0;width:100%;'; fr.setAttribute('allow', 'fullscreen');
-ov.appendChild(bar); ov.appendChild(fr);
+var info = document.createElement('div');
+info.id = 'examNotice';
+info.style.cssText = 'flex:0 0 auto;display:none;padding:6px 12px;background:#fef3c7;color:#92400e;font:600 12px sans-serif;text-align:center;pointer-events:none;';
+ov.appendChild(bar); ov.appendChild(info); ov.appendChild(fr);
 document.body.appendChild(ov);
 var kt = document.createElement('div');
 kt.id = 'examConfirm';
@@ -1115,12 +1124,18 @@ kYa.style.cssText = 'background:#e2e8f0;color:#334155;border:0;border-radius:10p
 kb.appendChild(kp); kb.appendChild(kBatal); kb.appendChild(kYa); kt.appendChild(kb); ov.appendChild(kt);
 btnBack.onclick = function() { kt.style.display = 'flex'; };
 kBatal.onclick = function() { kt.style.display = 'none'; };
-kYa.onclick = function() { kt.style.display = 'none'; ov.style.display = 'none'; fr.src = 'about:blank'; if (window.__sesiHabis) location.reload(); };
+kYa.onclick = function() { kt.style.display = 'none'; ov.style.display = 'none'; fr.src = 'about:blank'; ujianSedangDibuka = false; clearTimeout(examNoticeTimer); if (window.__sesiHabis) location.reload(); else if (!dataAwalSiswaSiap && currentUser && currentUser.role === 'student') { dataAwalSiswaCoba = 0; muatDataAwalSiswa(); } };
 btnDirect.onclick = function() { window.location.href = ov.getAttribute('data-url'); };
 }
 ov.setAttribute('data-url', String(url).trim());
 document.getElementById('examTitle').textContent = judul || 'Ujian';
-document.getElementById('examFrame').src = tautan;
+var pita = document.getElementById('examNotice'), bingkai = document.getElementById('examFrame');
+clearTimeout(examNoticeTimer);
+pita.textContent = 'Form sedang dimuat. Tunggu sampai soal bisa dipilih...'; pita.style.display = 'block';
+bingkai.onload = function() { var s = bingkai.getAttribute('src'); if (!s || s === 'about:blank') return; clearTimeout(examNoticeTimer); pita.style.display = 'none'; };
+// batas waktu: bila form belum selesai dimuat, ganti teks menjadi saran memakai tombol di bar biru
+examNoticeTimer = setTimeout(function() { if (ujianSedangDibuka) pita.textContent = 'Form belum tampil? Tekan tombol "Form tidak tampil? Klik di sini" di bar biru di atas.'; }, 25000);
+bingkai.src = tautan;
 ov.style.display = 'flex';
 }
 
@@ -1357,7 +1372,7 @@ document.getElementById('headerTitle').innerText = displayTitle; document.getEle
 // =========================================================
 var statusSedangMuat = false, statusTerakhirMs = 0, statusTerakhirOk = false;
 function loadStatusPengerjaanSiswa() {
-if (statusSedangMuat) return;
+if (statusSedangMuat || ujianSedangDibuka) return;
 if (statusTerakhirOk && (Date.now() - statusTerakhirMs) < 10000) { showToast("Data sudah yang terbaru (baru diperbarui beberapa detik lalu).", "info"); return; }
 statusSedangMuat = true;
 showLoading(true); var thead = document.getElementById('statusPengerjaanTableHeader'); var tbody = document.getElementById('statusPengerjaanTableBody'); thead.innerHTML = ''; tbody.innerHTML = '';
@@ -1828,6 +1843,7 @@ showToast("Koneksi gagal.", "error");
 }
 
 function fetchLinksBackground(showFeedback) {
+if (ujianSedangDibuka) return;
 var feedback = showFeedback || false;
 if (feedback && document.getElementById('syncIcon')) document.getElementById('syncIcon').classList.add('fa-spin');
 
@@ -1858,7 +1874,7 @@ showToast("Gagal menyinkronkan data.", "error");
 var dataAwalSiswaSiap = false, dataAwalSiswaMuat = false, dataAwalSiswaCoba = 0;
 function muatDataAwalSiswa() {
 if (typeof google === 'undefined' || !google.script) return;
-if (dataAwalSiswaMuat) return;
+if (dataAwalSiswaMuat || ujianSedangDibuka) return;
 dataAwalSiswaMuat = true;
 google.script.run.withSuccessHandler(function(d) {
 dataAwalSiswaMuat = false; dataAwalSiswaSiap = true;
@@ -1872,9 +1888,9 @@ if (berubah && currentUser && currentUser.role === 'student' && ASSESSMENT_TYPES
 }).withFailureHandler(function() {
 dataAwalSiswaMuat = false;
 // ulangi di latar belakang (maks. 3 kali) selama siswa masih login
-if (dataAwalSiswaCoba < 3 && currentUser && currentUser.role === 'student') {
+if (dataAwalSiswaCoba < 3 && currentUser && currentUser.role === 'student' && !ujianSedangDibuka) {
 dataAwalSiswaCoba++;
-setTimeout(function() { if (currentUser && currentUser.role === 'student') muatDataAwalSiswa(); }, 4000 * dataAwalSiswaCoba);
+setTimeout(function() { if (currentUser && currentUser.role === 'student' && !ujianSedangDibuka) muatDataAwalSiswa(); }, 4000 * dataAwalSiswaCoba);
 }
 }).getDataAwalSiswa();
 }
