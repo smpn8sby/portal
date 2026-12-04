@@ -1055,6 +1055,7 @@ dataJadwal = {};
 
 // Dijalankan setelah DOM siap (lihat baris paling bawah skrip); tidak lagi menunggu CDN/gambar selesai dimuat
 function mulaiAplikasi() {
+if (window.AndroidExam) switchLoginMode('siswa');
 try {
 var savedUserStr = localStorage.getItem('smpn8_user');
 var savedTab = localStorage.getItem('smpn8_tab');
@@ -1063,6 +1064,12 @@ if (!savedUserStr || savedUserStr === 'null' || savedUserStr === 'undefined') {
 throw new Error("Cache kosong atau rusak");
 }
 var parsedUser = JSON.parse(savedUserStr);
+if (window.AndroidExam && parsedUser && typeof parsedUser === 'object' && parsedUser.role && parsedUser.role !== 'student') {
+// Aplikasi APK khusus siswa: sesi guru/admin dari penyimpanan tidak boleh terbawa
+localStorage.removeItem('smpn8_user'); localStorage.removeItem('smpn8_tab'); localStorage.removeItem('smpn8_token');
+currentUser = null;
+return;
+}
 if (parsedUser && typeof parsedUser === 'object' && parsedUser.role) {
 currentUser = parsedUser;
 if(savedTab) currentTab = savedTab;
@@ -1079,6 +1086,7 @@ currentUser = null;
 }
 
 function switchLoginMode(mode) {
+if (window.AndroidExam) mode = 'siswa'; // aplikasi APK siswa: hanya login Siswa
 document.getElementById('loginError').classList.add('hidden');
 var kodeInput = document.getElementById('loginKode');
 var passSiswa = document.getElementById('loginPasswordSiswa');
@@ -1098,6 +1106,7 @@ document.getElementById('formMode' + activeTabName).classList.remove('hidden');
 
 kodeInput.required = (mode === 'siswa'); passSiswa.required = (mode === 'siswa');
 passGuru.required = (mode === 'guru'); passAdmin.required = (mode === 'admin');
+if (window.AndroidExam) { var tabG = document.getElementById('btnTabGuru'), tabA = document.getElementById('btnTabAdmin'); if (tabG) tabG.style.display = 'none'; if (tabA) tabA.style.display = 'none'; }
 }
 
 function togglePasswordVisibility(inputId, iconId) {
@@ -1113,6 +1122,7 @@ passInput.type = 'password'; eyeIcon.classList.replace('fa-eye-slash', 'fa-eye')
 var examNoticeTimer = null;
 function bukaFormUjian(url, judul) {
 ujianSedangDibuka = true;
+if (window.AndroidExam) { try { window.AndroidExam.setUjianAktif(true); } catch (e) {} }
 var tautan = String(url).trim();
 if (tautan.indexOf('docs.google.com/forms') !== -1 && tautan.indexOf('embedded=true') === -1) {
 tautan += (tautan.indexOf('?') === -1 ? '?' : '&') + 'embedded=true';
@@ -1157,7 +1167,7 @@ kYa.style.cssText = 'background:#e2e8f0;color:#334155;border:0;border-radius:10p
 kb.appendChild(kp); kb.appendChild(kBatal); kb.appendChild(kYa); kt.appendChild(kb); ov.appendChild(kt);
 btnBack.onclick = function() { kt.style.display = 'flex'; };
 kBatal.onclick = function() { kt.style.display = 'none'; };
-kYa.onclick = function() { kt.style.display = 'none'; ov.style.display = 'none'; fr.src = 'about:blank'; ujianSedangDibuka = false; clearTimeout(examNoticeTimer); if (window.__sesiHabis) location.reload(); else if (!dataAwalSiswaSiap && currentUser && currentUser.role === 'student') { dataAwalSiswaCoba = 0; muatDataAwalSiswa(); } };
+kYa.onclick = function() { kt.style.display = 'none'; ov.style.display = 'none'; fr.src = 'about:blank'; ujianSedangDibuka = false; if (window.AndroidExam) { try { window.AndroidExam.setUjianAktif(false); } catch (e) {} } clearTimeout(examNoticeTimer); if (window.__sesiHabis) location.reload(); else if (!dataAwalSiswaSiap && currentUser && currentUser.role === 'student') { dataAwalSiswaCoba = 0; muatDataAwalSiswa(); } };
 btnDirect.onclick = function() { window.location.href = ov.getAttribute('data-url'); };
 }
 ov.setAttribute('data-url', String(url).trim());
