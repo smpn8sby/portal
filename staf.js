@@ -803,6 +803,110 @@ if (canvasId === 'chartMapel') chartMapelInstance = newChart; if (canvasId === '
 }
 
 // ==========================================
+// DAFTAR NILAI TERTINGGI (data sheet "Tertinggi") - tampil di bawah grafik Analisis
+// Hemat sinyal: data baru diunduh saat bagian ini terlihat di layar, hanya untuk kelas yang dipilih,
+// lalu disimpan di memori. Bila masih baru (<= 60 detik) tidak diunduh ulang. Bila sudah lama,
+// data lama langsung tampil dan diperbarui diam-diam di latar belakang.
+// ==========================================
+var tertCache = {};
+var tertSedangMuat = {};
+var tertUmurMaks = 60000;
+var tertPengamat = null;
+
+function tertEl(id) { return document.getElementById(id); }
+function tertEsc(s) {
+return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function tertPasang() {
+var wadah = tertEl('tertinggiSection');
+if (!wadah || tertPengamat) return;
+if (typeof IntersectionObserver === 'undefined') {
+tertEl('tertIsi').innerHTML = '<div class="p-6 text-center"><button type="button" onclick="tertMuat(true)" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold">Muat Daftar</button></div>';
+return;
+}
+tertPengamat = new IntersectionObserver(function(entri) {
+for (var i = 0; i < entri.length; i++) { if (entri[i].isIntersecting) { tertMuat(false); break; } }
+}, { rootMargin: '100px' });
+tertPengamat.observe(wadah);
+}
+
+function tertPesan(html, ulang) {
+tertEl('tertJudul').textContent = '';
+tertEl('tertSub').textContent = '';
+tertEl('tertIsi').innerHTML = '<div class="p-6 text-center text-slate-400 text-sm">' + html + (ulang ? '<div class="mt-3"><button type="button" onclick="tertMuat(true)" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold">Coba lagi</button></div>' : '') + '</div>';
+}
+
+function tertGantiKelas() {
+tertMuat(false);
+}
+
+function tertMuat(paksa) {
+var kelas = tertEl('tertKelas').value;
+var c = tertCache[kelas];
+if (c) { tertIsiPilihan(c.d); tertTampil(); }
+if (c && !paksa && (Date.now() - c.t) < tertUmurMaks) return;
+if (tertSedangMuat[kelas]) return;
+if (!window.google || !google.script) { if (!c) tertPesan('Koneksi ke server tidak tersedia.', true); return; }
+if (!c) {
+tertEl('tertRombel').innerHTML = '<option value="Semua">Semua</option>';
+tertPesan('<i class="fa-solid fa-spinner fa-spin mr-2"></i>Memuat daftar nilai tertinggi...', false);
+}
+tertSedangMuat[kelas] = true;
+google.script.run
+.withSuccessHandler(function(res) {
+tertSedangMuat[kelas] = false;
+if (!res || res.status !== 'success' || !res.data) {
+if (!tertCache[kelas] && tertEl('tertKelas').value === kelas) tertPesan(tertEsc(res && res.message ? res.message : 'Data tidak tersedia.'), true);
+return;
+}
+tertCache[kelas] = { t: Date.now(), d: res.data };
+if (tertEl('tertKelas').value === kelas) { tertIsiPilihan(res.data); tertTampil(); }
+})
+.withFailureHandler(function() {
+tertSedangMuat[kelas] = false;
+if (!tertCache[kelas] && tertEl('tertKelas').value === kelas) tertPesan('Gagal memuat. Periksa sinyal Anda.', true);
+})
+.getDataTertinggi(kelas);
+}
+
+function tertIsiPilihan(d) {
+var sr = tertEl('tertRombel'), sm = tertEl('tertMapel');
+var r0 = sr.value, m0 = sm.value, i, h;
+h = '<option value="Semua">Semua</option>';
+for (i = 0; i < d.rombel.length; i++) h += '<option value="' + tertEsc(d.rombel[i]) + '">' + tertEsc(d.rombel[i]) + '</option>';
+sr.innerHTML = h;
+h = '<option value="Semua">Semua</option>';
+for (i = 0; i < d.mapel.length; i++) h += '<option value="' + tertEsc(d.mapel[i]) + '">' + tertEsc(d.mapel[i]) + '</option>';
+sm.innerHTML = h;
+sr.value = r0; if (sr.value !== r0) sr.value = 'Semua';
+sm.value = m0; if (sm.value !== m0) sm.value = 'Semua';
+}
+
+function tertTampil() {
+var kelas = tertEl('tertKelas').value;
+var c = tertCache[kelas];
+if (!c) return;
+var d = c.d, rombel = tertEl('tertRombel').value, mapel = tertEl('tertMapel').value;
+var kunci = rombel === 'Semua' ? 'ALL' : rombel;
+var daftar = mapel === 'Semua' ? d.rata[kunci] : (d.per[mapel] ? d.per[mapel][kunci] : null);
+daftar = daftar || [];
+var tg = new Date(c.t);
+tertEl('tertJudul').textContent = (mapel === 'Semua' ? 'Rata-rata Semua Mapel' : mapel) + ' - ' + (rombel === 'Semua' ? 'Gabungan Kelas ' + kelas : 'Rombel ' + rombel);
+tertEl('tertSub').textContent = 'Diperbarui ' + ('0' + tg.getHours()).slice(-2) + '.' + ('0' + tg.getMinutes()).slice(-2);
+if (!daftar.length) { tertEl('tertIsi').innerHTML = '<p class="p-6 text-center text-slate-400 text-sm">Belum ada data nilai untuk pilihan ini.</p>'; return; }
+var isi = '<table class="w-full text-sm"><thead class="bg-slate-50 text-slate-500 text-[11px] uppercase"><tr><th class="px-3 py-2 text-center w-10">No</th><th class="px-3 py-2 text-left">Nama</th><th class="px-3 py-2 text-center">Kelas</th><th class="px-3 py-2 text-right">Nilai</th></tr></thead><tbody>';
+for (var i = 0; i < daftar.length; i++) {
+var it = daftar[i];
+var no = i < 3 ? '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">' + (i + 1) + '</span>' : '<span class="text-xs text-slate-500">' + (i + 1) + '</span>';
+isi += '<tr class="border-t border-slate-100"><td class="px-3 py-2 text-center">' + no + '</td><td class="px-3 py-2 text-slate-700">' + tertEsc(it[0]) + '</td><td class="px-3 py-2 text-center text-slate-500">' + tertEsc(it[2] || (rombel === 'Semua' ? '' : rombel)) + '</td><td class="px-3 py-2 text-right font-bold text-slate-800">' + tertEsc(it[1]) + '</td></tr>';
+}
+tertEl('tertIsi').innerHTML = isi + '</tbody></table>';
+}
+
+tertPasang();
+
+// ==========================================
 // BAGIAN BAWAH (FUNGSI PENDUKUNG)
 // ==========================================
 function normalisasiBarisPeserta(data) {
