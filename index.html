@@ -829,6 +829,39 @@ Rekap Hasil Ujian
 <div class="chart-container"><canvas id="chartBottom10"></canvas></div>
 </div>
 </div>
+
+<div id="tertinggiSection" class="mt-4 bg-white p-5 md:p-6 rounded-xl border border-slate-200 shadow-sm">
+<h4 class="font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2"><i class="fa-solid fa-ranking-star text-amber-500 mr-2"></i>Daftar Nilai Tertinggi</h4>
+<div class="grid grid-cols-2 gap-2">
+<div>
+<label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Kelas</label>
+<select id="tertKelas" onchange="tertGantiKelas()" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm bg-slate-50 font-bold text-slate-700 cursor-pointer">
+<option value="7">7</option>
+<option value="8">8</option>
+<option value="9">9</option>
+</select>
+</div>
+<div>
+<label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Rombel</label>
+<select id="tertRombel" onchange="tertTampil()" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm bg-slate-50 font-bold text-slate-700 cursor-pointer">
+<option value="Semua">Semua</option>
+</select>
+</div>
+</div>
+<div class="mt-2">
+<label class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Mapel</label>
+<select id="tertMapel" onchange="tertTampil()" class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-sm bg-slate-50 font-bold text-slate-700 cursor-pointer">
+<option value="Semua">Semua</option>
+</select>
+</div>
+<div class="mt-4 border border-slate-200 rounded-lg overflow-hidden">
+<div class="px-4 py-3 border-b border-slate-100">
+<p id="tertJudul" class="font-bold text-slate-800 text-sm"></p>
+<p id="tertSub" class="text-[11px] text-slate-400"></p>
+</div>
+<div id="tertIsi"><p class="p-6 text-center text-slate-400 text-sm">Daftar akan dimuat saat bagian ini terlihat.</p></div>
+</div>
+</div>
 </div>
 
 </div>
@@ -904,7 +937,7 @@ var ujianSedangDibuka = false;
   // Fungsi yang hanya MEMBACA atau LOGIN diulang otomatis bila koneksi gagal.
   // Fungsi yang MENYIMPAN data tidak pernah diulang otomatis (agar tidak tersimpan dua kali).
   var KELAS_LOGIN = { loginDenganKode: 1, loginStaf: 1, getDataAwalSiswa: 1, getStatusSaya: 1, getAllLinks: 1, getDaftarMapel: 1 };
-  var KELAS_BACA = { getHasilUjian: 1, getBelumMengerjakanData: 1, getSemuaDataPeserta: 1, getAdministrasi: 1, getAllJadwal: 1, getAdministrasiGuru: 1, getDaftarGuru: 1, getPesertaRuang: 1, getListBeritaAcara: 1, getBeritaAcara: 1, getListDaftarHadir: 1, getDaftarHadir: 1, getDataGuruAdmin: 1 };
+  var KELAS_BACA = { getHasilUjian: 1, getBelumMengerjakanData: 1, getSemuaDataPeserta: 1, getAdministrasi: 1, getAllJadwal: 1, getAdministrasiGuru: 1, getDaftarGuru: 1, getPesertaRuang: 1, getListBeritaAcara: 1, getBeritaAcara: 1, getListDaftarHadir: 1, getDaftarHadir: 1, getDataGuruAdmin: 1, getDataTertinggi: 1 };
   function aturanPanggilan(nama) {
     if (KELAS_LOGIN[nama]) return { batas: 20000, ulang: 2 };
     if (KELAS_BACA[nama]) return { batas: 90000, ulang: 1 };
@@ -1206,7 +1239,7 @@ window.addEventListener('orientationchange', resetGeserHalaman);
 window.addEventListener('pageshow', resetGeserHalaman);
 window.addEventListener('scroll', function() { if (window.pageXOffset || window.pageYOffset) resetGeserHalaman(); });
 // ==== KODE GURU/ADMIN dipisah ke staf.js dan baru diunduh saat guru/admin login (siswa tidak perlu mengunduhnya) ====
-var STAF_VERSI = '1'; // NAIKKAN angka ini (mis. '2') setiap kali staf.js diperbarui di GitHub, agar browser tidak memakai salinan lama
+var STAF_VERSI = '2'; // NAIKKAN angka ini (mis. '2') setiap kali staf.js diperbarui di GitHub, agar browser tidak memakai salinan lama
 var stafSiap = false, stafMemuat = false, stafAntrean = [];
 function muatSkripStaf(berhasil, gagal) {
 if (stafSiap) { berhasil(); return; }
