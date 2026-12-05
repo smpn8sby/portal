@@ -938,7 +938,10 @@ var ujianSedangDibuka = false;
   // Fungsi yang MENYIMPAN data tidak pernah diulang otomatis (agar tidak tersimpan dua kali).
   var KELAS_LOGIN = { loginDenganKode: 1, loginStaf: 1, getDataAwalSiswa: 1, getStatusSaya: 1, getAllLinks: 1, getDaftarMapel: 1 };
   var KELAS_BACA = { getHasilUjian: 1, getBelumMengerjakanData: 1, getSemuaDataPeserta: 1, getAdministrasi: 1, getAllJadwal: 1, getAdministrasiGuru: 1, getDaftarGuru: 1, getPesertaRuang: 1, getListBeritaAcara: 1, getBeritaAcara: 1, getListDaftarHadir: 1, getDaftarHadir: 1, getDataGuruAdmin: 1, getDataTertinggi: 1 };
+  // Tahap C: laporan pelanggaran memakai antrean + kirim ulang sendiri (plgKirim), jadi di sini tanpa ulang otomatis
+  var KELAS_PELANGGARAN = { catatPelanggaran: 1, getStatusKunciSaya: 1, bukaKunciPelanggaran: 1 };
   function aturanPanggilan(nama) {
+    if (KELAS_PELANGGARAN[nama]) return { batas: 20000, ulang: 0 };
     if (KELAS_LOGIN[nama]) return { batas: 20000, ulang: 2 };
     if (KELAS_BACA[nama]) return { batas: 90000, ulang: 1 };
     return { batas: 120000, ulang: 0 };
@@ -1075,6 +1078,7 @@ currentUser = parsedUser;
 if(savedTab) currentTab = savedTab;
 showDashboard();
 fetchLinksBackground(false);
+if (window.AndroidExam) { try { plgSinkronAwal(); } catch (e) {} }
 } else {
 throw new Error("Data user tidak valid");
 }
@@ -1180,7 +1184,203 @@ bingkai.onload = function() { var s = bingkai.getAttribute('src'); if (!s || s =
 examNoticeTimer = setTimeout(function() { if (ujianSedangDibuka) pita.textContent = 'Form belum tampil? Tekan tombol "Form tidak tampil? Klik di sini" di bar biru di atas.'; }, 25000);
 bingkai.src = tautan;
 ov.style.display = 'flex';
+if (window.AndroidExam) { try { plgSaatUjianDibuka(); } catch (e) {} }
 }
+
+// ======================================================================
+// TAHAP C: PELANGGARAN UJIAN (hanya di aplikasi APK siswa; Chrome biasa dan Safe Exam Browser tidak terpengaruh)
+// Aplikasi Android memanggil window.onPelanggaranApp(jenis, detail, id) saat ujian aktif. Di sini: peringatan ke-1..3,
+// layar kunci ke-4, dan antrean laporan di localStorage yang dikirim ulang sampai berhasil.
+// Layar peringatan/kunci ditaruh DI ATAS #examOverlay dan TIDAK menyentuh #examFrame, jadi jawaban Form tetap ada.
+// ======================================================================
+var MAKS_PELANGGARAN = 3; // HARUS sama dengan MAKS_PELANGGARAN di Code.gs
+var PLG_LS_KUNCI = 'smpn8_plg_kunci', PLG_LS_ANTRIAN = 'smpn8_plg_antrian', PLG_LS_HITUNG = 'smpn8_plg_hitung';
+var PLG_TEKS_PERINGATAN = function(n) { return 'Pelanggaran ke-' + n + ' dari ' + MAKS_PELANGGARAN + '. Pelanggaran berikutnya akan mengunci ujian'; };
+var PLG_LABEL = { LAYAR_MATI: 'Layar dimatikan', KELUAR_APLIKASI: 'Keluar dari aplikasi ujian', SEMATAN_LEPAS: 'Sematan layar dilepas' };
+var plgSedangKirim = false, plgWaktuKirim = 0, plgTimerUlang = null, plgJeda = 0, plgPenunggu = [], plgIdTerlihat = [], plgSedangBuka = false;
+
+function plgBaca(kunci, awal) { try { var v = localStorage.getItem(kunci); return v ? JSON.parse(v) : awal; } catch (e) { return awal; } }
+function plgTulis(kunci, nilai) { try { if (nilai === null) localStorage.removeItem(kunci); else localStorage.setItem(kunci, JSON.stringify(nilai)); } catch (e) {} }
+function plgAktif() { return !!(window.AndroidExam && currentUser && currentUser.role === 'student'); }
+function plgPemilik() { return plgAktif() ? String(currentUser.name || '') + '|' + String(currentUser.kelas || '') : ''; }
+function plgDua(n) { return (n < 10 ? '0' : '') + n; }
+function plgWib(ms) { var d = new Date(ms + 7 * 3600 * 1000); return d.getUTCFullYear() + '-' + plgDua(d.getUTCMonth() + 1) + '-' + plgDua(d.getUTCDate()) + ' ' + plgDua(d.getUTCHours()) + ':' + plgDua(d.getUTCMinutes()) + ':' + plgDua(d.getUTCSeconds()); }
+function plgAdaToken() { try { return !!localStorage.getItem('smpn8_token'); } catch (e) { return false; } }
+
+// Hitungan lokal hanyalah PERKIRAAN agar peringatan muncul seketika; angka resmi selalu dari server.
+function plgHitungBaca() { var h = plgBaca(PLG_LS_HITUNG, null); return (h && h.pemilik === plgPemilik() && h.tgl === plgWib(new Date().getTime()).substring(0, 10)) ? (h.n || 0) : 0; }
+function plgHitungTulis(n) { plgTulis(PLG_LS_HITUNG, { pemilik: plgPemilik(), tgl: plgWib(new Date().getTime()).substring(0, 10), n: n }); }
+function plgKunciBaca() { var k = plgBaca(PLG_LS_KUNCI, null); return (k && k.pemilik === plgPemilik()) ? k : null; }
+function plgAntrianBaca() { var a = plgBaca(PLG_LS_ANTRIAN, []); return (a && a.length !== undefined) ? a : []; }
+function plgAntrianMilikku() { var a = plgAntrianBaca(), p = plgPemilik(); for (var i = 0; i < a.length; i++) { if (a[i].pemilik === p) return true; } return false; }
+
+// ---- tampilan ----
+function plgGaya(el, css) { el.style.cssText = css; return el; }
+function plgBuatPeringatan() {
+var el = document.getElementById('plgPeringatan');
+if (el) return el;
+el = document.createElement('div'); el.id = 'plgPeringatan';
+plgGaya(el, 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:10000;background:rgba(15,23,42,0.75);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;');
+var kotak = plgGaya(document.createElement('div'), 'background:#ffffff;border-radius:16px;padding:22px;max-width:340px;width:100%;font-family:sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.4);');
+var judul = plgGaya(document.createElement('div'), 'color:#b45309;font-size:18px;font-weight:800;margin-bottom:10px;'); judul.textContent = 'PERINGATAN';
+var teks = plgGaya(document.createElement('p'), 'margin:0 0 18px 0;color:#1e293b;font-size:16px;font-weight:600;line-height:1.4;'); teks.id = 'plgPeringatanTeks';
+var ok = plgGaya(document.createElement('button'), 'background:#0584c6;color:#ffffff;border:0;border-radius:10px;padding:10px 28px;font-weight:700;font-size:15px;');
+ok.type = 'button'; ok.textContent = 'OK';
+ok.onclick = function() { el.style.display = 'none'; };
+kotak.appendChild(judul); kotak.appendChild(teks); kotak.appendChild(ok); el.appendChild(kotak);
+document.body.appendChild(el);
+return el;
+}
+function plgTampilPeringatan(n) {
+var el = plgBuatPeringatan();
+document.getElementById('plgPeringatanTeks').textContent = PLG_TEKS_PERINGATAN(n);
+el.style.display = 'flex';
+}
+function plgPerbaruiPeringatan(n) {
+var el = document.getElementById('plgPeringatan');
+if (el && el.style.display === 'flex' && n >= 1 && n <= MAKS_PELANGGARAN) document.getElementById('plgPeringatanTeks').textContent = PLG_TEKS_PERINGATAN(n);
+}
+function plgBuatKunci() {
+var el = document.getElementById('plgKunci');
+if (el) return el;
+el = document.createElement('div'); el.id = 'plgKunci';
+plgGaya(el, 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:10001;background:#b91c1c;color:#ffffff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:auto;font-family:sans-serif;text-align:center;box-sizing:border-box;');
+var judul = plgGaya(document.createElement('div'), 'font-size:22px;font-weight:800;line-height:1.25;margin-bottom:12px;'); judul.textContent = 'UJIAN TERKUNCI KARENA PELANGGARAN';
+var alasan = plgGaya(document.createElement('p'), 'margin:0 0 6px 0;font-size:16px;font-weight:700;'); alasan.id = 'plgKunciAlasan';
+var info = plgGaya(document.createElement('p'), 'margin:0 0 16px 0;font-size:14px;max-width:320px;line-height:1.4;'); info.textContent = 'Panggil pengawas ruang. Jawaban Anda di Form tidak hilang. Masukkan Kode Reset dari pengawas untuk melanjutkan.';
+var input = plgGaya(document.createElement('input'), 'width:100%;max-width:260px;box-sizing:border-box;padding:12px;border:0;border-radius:10px;font-size:18px;text-align:center;color:#1e293b;background:#ffffff;');
+input.id = 'plgKunciKode'; input.type = 'text'; input.maxLength = 8; input.placeholder = 'Kode Reset';
+input.setAttribute('autocomplete', 'off'); input.setAttribute('autocapitalize', 'off'); input.setAttribute('autocorrect', 'off'); input.setAttribute('spellcheck', 'false');
+var tombol = plgGaya(document.createElement('button'), 'margin-top:12px;background:#ffffff;color:#b91c1c;border:0;border-radius:10px;padding:12px 28px;font-weight:800;font-size:16px;');
+tombol.id = 'plgKunciTombol'; tombol.type = 'button'; tombol.textContent = 'Buka Kunci';
+tombol.onclick = plgBukaKunci;
+var pesan = plgGaya(document.createElement('p'), 'margin:12px 0 0 0;font-size:14px;font-weight:600;min-height:20px;max-width:320px;'); pesan.id = 'plgKunciPesan';
+el.appendChild(judul); el.appendChild(alasan); el.appendChild(info); el.appendChild(input); el.appendChild(tombol); el.appendChild(pesan);
+document.body.appendChild(el);
+return el;
+}
+function plgPesanKunci(t) { var p = document.getElementById('plgKunciPesan'); if (p) p.textContent = t || ''; }
+function plgTampilKunci(jenis, nomor, dariServer) {
+var k = { pemilik: plgPemilik(), alasan: jenis, nomor: nomor, server: !!dariServer };
+plgTulis(PLG_LS_KUNCI, k);
+var pr = document.getElementById('plgPeringatan'); if (pr) pr.style.display = 'none';
+var el = plgBuatKunci();
+document.getElementById('plgKunciAlasan').textContent = 'Penyebab: ' + (PLG_LABEL[jenis] || 'Pelanggaran aturan ujian');
+el.style.display = 'flex';
+}
+function plgHapusKunci() {
+plgTulis(PLG_LS_KUNCI, null);
+var el = document.getElementById('plgKunci'); if (el) el.style.display = 'none';
+plgPesanKunci('');
+}
+
+// ---- pengiriman laporan (antrean + kirim ulang) ----
+function plgSelesaikanPenunggu(ok) { var a = plgPenunggu; plgPenunggu = []; for (var i = 0; i < a.length; i++) { try { a[i](ok); } catch (e) {} } }
+function plgJadwalUlang() {
+plgJeda = plgJeda ? Math.min(30000, plgJeda * 2) : 4000;
+clearTimeout(plgTimerUlang);
+plgTimerUlang = setTimeout(function() { plgKirim(); }, plgJeda + Math.floor(Math.random() * 1000));
+}
+function plgKirim() {
+if (!plgAktif()) return;
+var sekarang = new Date().getTime();
+if (plgSedangKirim && sekarang - plgWaktuKirim < 25000) return;
+var pemilik = plgPemilik(), semua = plgAntrianBaca(), segar = [], entri = null, i;
+for (i = 0; i < semua.length; i++) { if (sekarang - semua[i].waktu < 12 * 3600 * 1000) segar.push(semua[i]); }   // laporan lebih dari 12 jam dibuang
+if (segar.length !== semua.length) plgTulis(PLG_LS_ANTRIAN, segar);
+for (i = 0; i < segar.length; i++) { if (segar[i].pemilik === pemilik) { entri = segar[i]; break; } }
+if (!entri) { plgSedangKirim = false; plgJeda = 0; plgSelesaikanPenunggu(true); return; }
+if (!plgAdaToken()) { plgSedangKirim = false; plgSelesaikanPenunggu(false); plgJadwalUlang(); return; }   // sesi habis: tunggu login ulang
+plgSedangKirim = true; plgWaktuKirim = sekarang;
+google.script.run
+.withSuccessHandler(function(res) { plgSedangKirim = false; plgJeda = 0; plgSudahKirim(entri, res); })
+.withFailureHandler(function() { plgSedangKirim = false; plgSelesaikanPenunggu(false); plgJadwalUlang(); })
+.catatPelanggaran(entri.jenis, entri.detail, entri.id);
+}
+function plgSudahKirim(entri, res) {
+var a = plgAntrianBaca(), baru = [];
+for (var i = 0; i < a.length; i++) { if (a[i].id !== entri.id) baru.push(a[i]); }
+plgTulis(PLG_LS_ANTRIAN, baru);
+if (res && res.status === 'success' && typeof res.nomor === 'number') {
+plgHitungTulis(res.nomor);
+if (res.terkunci) { if (ujianSedangDibuka) plgTampilKunci(entri.jenis, res.nomor, true); else plgTulis(PLG_LS_KUNCI, { pemilik: plgPemilik(), alasan: entri.jenis, nomor: res.nomor, server: true }); }
+else { plgPerbaruiPeringatan(res.nomor); if (!plgAntrianMilikku() && plgKunciBaca() && !plgKunciBaca().server) plgHapusKunci(); }   // kunci perkiraan lokal yang ternyata tidak dikunci server
+}
+plgKirim();
+}
+
+window.onPelanggaranApp = function(jenis, detail, id) {
+if (!window.AndroidExam || !ujianSedangDibuka || !plgAktif()) return false;
+jenis = String(jenis || '').toUpperCase();
+id = String(id || '').replace(/[^A-Za-z0-9_-]/g, '');
+if (id.length < 6) id = 'w' + new Date().getTime().toString(36) + Math.floor(Math.random() * 1000000).toString(36);
+var antrian = plgAntrianBaca(), i;
+for (i = 0; i < antrian.length; i++) { if (antrian[i].id === id) return true; }
+for (i = 0; i < plgIdTerlihat.length; i++) { if (plgIdTerlihat[i] === id) return true; }   // sudah diterima (pengiriman ganda dari aplikasi)
+plgIdTerlihat.push(id); if (plgIdTerlihat.length > 30) plgIdTerlihat.shift();
+var waktu = new Date().getTime();
+antrian.push({ id: id, jenis: jenis, detail: String(detail || '').substring(0, 220) + '; waktu perangkat ' + plgWib(waktu), pemilik: plgPemilik(), waktu: waktu });
+while (antrian.length > 30) antrian.shift();
+plgTulis(PLG_LS_ANTRIAN, antrian);
+var n = plgHitungBaca() + 1;
+plgHitungTulis(n);
+var kunciTampil = document.getElementById('plgKunci');
+if (!(kunciTampil && kunciTampil.style.display === 'flex')) {
+if (n > MAKS_PELANGGARAN) plgTampilKunci(jenis, n, false); else plgTampilPeringatan(n);
+}
+plgKirim();
+return true;
+};
+
+// Membuka kunci: laporan yang masih antre dikirim dulu, lalu kode diperiksa di SERVER. #examFrame tidak disentuh.
+function plgBukaKunci() {
+if (plgSedangBuka) return;
+var input = document.getElementById('plgKunciKode'), tombol = document.getElementById('plgKunciTombol');
+var kode = String(input.value || '').trim();
+if (!kode) { plgPesanKunci('Masukkan Kode Reset dari pengawas.'); return; }
+plgSedangBuka = true; tombol.disabled = true; plgPesanKunci('Memeriksa kode...');
+var selesai = false;
+var penjaga = setTimeout(function() { akhir(); plgPesanKunci('Tidak ada jawaban dari server. Periksa sinyal lalu tekan Buka Kunci lagi.'); }, 30000);
+function akhir() { if (selesai) return; selesai = true; clearTimeout(penjaga); plgSedangBuka = false; tombol.disabled = false; }
+plgPenunggu.push(function(ok) {
+if (selesai) return;
+if (!ok) { akhir(); plgPesanKunci('Belum terhubung ke server. Periksa sinyal lalu tekan Buka Kunci lagi.'); return; }
+google.script.run
+.withSuccessHandler(function(res) {
+if (selesai) return; akhir();
+if (res && res.status === 'success') { plgHitungTulis(0); plgHapusKunci(); input.value = ''; }
+else { plgPesanKunci(res && res.message ? res.message : 'Kode Reset salah.'); }
+})
+.withFailureHandler(function() { if (selesai) return; akhir(); plgPesanKunci('Belum terhubung ke server. Periksa sinyal lalu tekan Buka Kunci lagi.'); })
+.bukaKunciPelanggaran(kode);
+});
+plgKirim();
+}
+
+// ---- status dari server ----
+function plgTerapkanStatus(res) {
+if (!plgAktif() || !res || res.status !== 'success' || plgAntrianMilikku()) return;   // ada laporan baru yang belum terkirim: angka server belum final
+plgHitungTulis(res.nomor || 0);
+if (res.terkunci) { if (ujianSedangDibuka) plgTampilKunci(res.alasan, res.nomor, true); else plgTulis(PLG_LS_KUNCI, { pemilik: plgPemilik(), alasan: res.alasan, nomor: res.nomor, server: true }); }
+else if (plgKunciBaca()) plgHapusKunci();
+}
+function plgCekStatus() {
+if (!plgAktif()) return;
+if (plgAntrianMilikku()) { plgKirim(); return; }
+google.script.run.withSuccessHandler(plgTerapkanStatus).withFailureHandler(function() {}).getStatusKunciSaya();
+}
+// Dipanggil saat halaman dimuat ulang dengan sesi siswa yang tersimpan
+function plgSinkronAwal() { if (!plgAktif()) return; plgKirim(); plgCekStatus(); }
+// Dipanggil di akhir bukaFormUjian
+function plgSaatUjianDibuka() {
+if (!plgAktif()) return;
+var kunci = plgKunciBaca();
+if (kunci) plgTampilKunci(kunci.alasan, kunci.nomor, kunci.server);
+plgKirim();
+setTimeout(function() { if (ujianSedangDibuka) plgCekStatus(); }, kunci ? 0 : Math.floor(Math.random() * 2500));   // acak: 600+ siswa membuka ujian bersamaan
+}
+window.addEventListener('online', function() { plgKirim(); });
+document.addEventListener('visibilitychange', function() { if (!document.hidden) plgKirim(); });
 
 function loginStafServer(peran, password, namaTampil, tabAwal, ambilLink) {
 var btnText = document.querySelector('#btnLogin span');
@@ -1249,7 +1449,7 @@ window.addEventListener('orientationchange', resetGeserHalaman);
 window.addEventListener('pageshow', resetGeserHalaman);
 window.addEventListener('scroll', function() { if (window.pageXOffset || window.pageYOffset) resetGeserHalaman(); });
 // ==== KODE GURU/ADMIN dipisah ke staf.js dan baru diunduh saat guru/admin login (siswa tidak perlu mengunduhnya) ====
-var STAF_VERSI = '2'; // NAIKKAN angka ini (mis. '2') setiap kali staf.js diperbarui di GitHub, agar browser tidak memakai salinan lama
+var STAF_VERSI = '3'; // NAIKKAN angka ini (mis. '2') setiap kali staf.js diperbarui di GitHub, agar browser tidak memakai salinan lama
 var stafSiap = false, stafMemuat = false, stafAntrean = [];
 function muatSkripStaf(berhasil, gagal) {
 if (stafSiap) { berhasil(); return; }
@@ -1344,10 +1544,11 @@ menus = [
 { id: 'shared-belum', label: 'Belum Mengerjakan', icon: 'fa-solid fa-user-clock' },
 { id: 'shared-hasil', label: 'Hasil Ujian', icon: 'fa-solid fa-square-poll-vertical' },
 { id: 'guru-analisis', label: 'Analisis', icon: 'fa-solid fa-chart-pie' },
-{ id: 'admin-monitor', label: 'Monitoring', icon: 'fa-solid fa-gauge-high' }
+{ id: 'admin-monitor', label: 'Monitoring', icon: 'fa-solid fa-gauge-high' },
+{ id: 'shared-kode', label: 'Kode Reset', icon: 'fa-solid fa-key' }
  ];
 } else if (currentUser.role === 'guru') {
-menus = [ { id: 'guru-home', label: 'Dashboard', icon: 'fa-solid fa-house' }, { id: 'shared-belum', label: 'Belum Mengerjakan', icon: 'fa-solid fa-user-clock' }, { id: 'shared-hasil', label: 'Hasil Ujian', icon: 'fa-solid fa-table' }, { id: 'shared-ba', label: 'Berita Acara', icon: 'fa-solid fa-file-signature' }, { id: 'shared-dh', label: 'Daftar Hadir', icon: 'fa-solid fa-clipboard-list' }, { id: 'guru-analisis', label: 'Analisis', icon: 'fa-solid fa-chart-pie' } ];
+menus = [ { id: 'guru-home', label: 'Dashboard', icon: 'fa-solid fa-house' }, { id: 'shared-belum', label: 'Belum Mengerjakan', icon: 'fa-solid fa-user-clock' }, { id: 'shared-hasil', label: 'Hasil Ujian', icon: 'fa-solid fa-table' }, { id: 'shared-ba', label: 'Berita Acara', icon: 'fa-solid fa-file-signature' }, { id: 'shared-dh', label: 'Daftar Hadir', icon: 'fa-solid fa-clipboard-list' }, { id: 'guru-analisis', label: 'Analisis', icon: 'fa-solid fa-chart-pie' }, { id: 'shared-kode', label: 'Kode Reset', icon: 'fa-solid fa-key' } ];
 } else {
 menus.push({ id: 'student-home', label: 'Dashboard', icon: 'fa-solid fa-house' });
 var kelasStr = currentUser.kelas ? currentUser.kelas.toUpperCase() : "";
@@ -1389,12 +1590,14 @@ if (tabId === 'guru-home') { displayTitle = 'DASHBOARD'; document.getElementById
 else if (tabId === 'shared-belum') { displayTitle = 'BELUM MENGERJAKAN'; document.getElementById('view-shared-belum').classList.add('active'); loadBelumMengerjakan(); }
 else if (tabId === 'shared-hasil') { displayTitle = 'HASIL UJIAN'; document.getElementById('view-shared-hasil').classList.add('active'); loadHasilUjian(); }
 else if (tabId === 'guru-analisis') { displayTitle = 'ANALISIS HASIL'; document.getElementById('view-guru-analisis').classList.add('active'); loadAnalisisData(); }
+else if (tabId === 'shared-kode') { displayTitle = 'KODE RESET'; siapkanHalamanKode(); }
 else if (tabId === 'guru-ai') { openTab('guru-home'); return; } // sisa tab Generator Soal di penyimpanan browser
 else if (tabId === 'shared-ba') { displayTitle = 'BERITA ACARA'; document.getElementById('view-shared-ba').classList.add('active'); siapkanHalamanBA(tabLama !== tabId); }
 else if (tabId === 'shared-dh') { displayTitle = 'DAFTAR HADIR'; document.getElementById('view-shared-dh').classList.add('active'); siapkanHalamanDH(tabLama !== tabId); }
 }
 else if (currentUser.role === 'admin') {
 if (tabId === 'admin-home') { displayTitle = 'DASHBOARD'; document.getElementById('view-admin-home').classList.add('active'); }
+else if (tabId === 'shared-kode') { displayTitle = 'KODE RESET'; siapkanHalamanKode(); }
 else if (tabId === 'admin-monitor') { displayTitle = 'MONITORING'; document.getElementById('view-admin-monitor').classList.add('active'); monMuat(); }
 else if (tabId === 'admin-guru') { displayTitle = 'DATA GURU'; document.getElementById('view-admin-guru').classList.add('active'); loadAdminGuru(); }
 else if (tabId === 'admin-peserta') { displayTitle = 'DATA PESERTA'; document.getElementById('view-admin-peserta').classList.add('active'); loadAdminPesertaData(); }
