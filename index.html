@@ -1111,6 +1111,7 @@ document.getElementById('formMode' + activeTabName).classList.remove('hidden');
 kodeInput.required = (mode === 'siswa'); passSiswa.required = (mode === 'siswa');
 passGuru.required = (mode === 'guru'); passAdmin.required = (mode === 'admin');
 if (window.AndroidExam) { var tabG = document.getElementById('btnTabGuru'), tabA = document.getElementById('btnTabAdmin'); if (tabG) tabG.style.display = 'none'; if (tabA) tabA.style.display = 'none'; }
+if (window.AndroidExam) { try { plgPasangTombolKeluar(); } catch (e) {} }
 }
 
 function togglePasswordVisibility(inputId, iconId) {
@@ -1123,7 +1124,7 @@ passInput.type = 'password'; eyeIcon.classList.replace('fa-eye-slash', 'fa-eye')
 }
 }
 
-var examNoticeTimer = null;
+var examNoticeTimer = null, examSudahMuat = false;
 function bukaFormUjian(url, judul) {
 ujianSedangDibuka = true;
 if (window.AndroidExam) { try { window.AndroidExam.setUjianAktif(true); } catch (e) {} }
@@ -1144,7 +1145,7 @@ btnBack.style.cssText = 'background:#ffffff;color:#0584c6;border:0;border-radius
 var ttl = document.createElement('span');
 ttl.id = 'examTitle'; ttl.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
 var btnDirect = document.createElement('button');
-btnDirect.type = 'button'; btnDirect.id = 'examDirect'; btnDirect.textContent = 'Form tidak tampil? Klik di sini';
+btnDirect.type = 'button'; btnDirect.id = 'examDirect'; btnDirect.textContent = window.AndroidExam ? 'Muat Ulang' : 'Form tidak tampil? Klik di sini';
 btnDirect.style.cssText = 'background:rgba(255,255,255,0.2);color:#ffffff;border:1px solid rgba(255,255,255,0.5);border-radius:8px;padding:6px 10px;font-size:12px;';
 bar.appendChild(btnBack); bar.appendChild(ttl); bar.appendChild(btnDirect);
 var fr = document.createElement('iframe');
@@ -1172,16 +1173,18 @@ kb.appendChild(kp); kb.appendChild(kBatal); kb.appendChild(kYa); kt.appendChild(
 btnBack.onclick = function() { kt.style.display = 'flex'; };
 kBatal.onclick = function() { kt.style.display = 'none'; };
 kYa.onclick = function() { kt.style.display = 'none'; ov.style.display = 'none'; fr.src = 'about:blank'; ujianSedangDibuka = false; if (window.AndroidExam) { try { window.AndroidExam.setUjianAktif(false); } catch (e) {} } clearTimeout(examNoticeTimer); if (window.__sesiHabis) location.reload(); else if (!dataAwalSiswaSiap && currentUser && currentUser.role === 'student') { dataAwalSiswaCoba = 0; muatDataAwalSiswa(); } };
-btnDirect.onclick = function() { window.location.href = ov.getAttribute('data-url'); };
+btnDirect.onclick = function() { if (window.AndroidExam) { examMuatUlangApk(); return; } window.location.href = ov.getAttribute('data-url'); };
 }
 ov.setAttribute('data-url', String(url).trim());
+ov.setAttribute('data-embed', tautan);
 document.getElementById('examTitle').textContent = judul || 'Ujian';
 var pita = document.getElementById('examNotice'), bingkai = document.getElementById('examFrame');
 clearTimeout(examNoticeTimer);
 pita.textContent = 'Form sedang dimuat. Tunggu sampai soal bisa dipilih...'; pita.style.display = 'block';
-bingkai.onload = function() { var s = bingkai.getAttribute('src'); if (!s || s === 'about:blank') return; clearTimeout(examNoticeTimer); pita.style.display = 'none'; };
+examSudahMuat = false;
+bingkai.onload = function() { var s = bingkai.getAttribute('src'); if (!s || s === 'about:blank') return; examSudahMuat = true; clearTimeout(examNoticeTimer); pita.style.display = 'none'; };
 // batas waktu: bila form belum selesai dimuat, ganti teks menjadi saran memakai tombol di bar biru
-examNoticeTimer = setTimeout(function() { if (ujianSedangDibuka) pita.textContent = 'Form belum tampil? Tekan tombol "Form tidak tampil? Klik di sini" di bar biru di atas.'; }, 25000);
+examNoticeTimer = setTimeout(function() { if (ujianSedangDibuka) pita.textContent = window.AndroidExam ? 'Form belum tampil? Tekan tombol "Muat Ulang" di bar biru di atas.' : 'Form belum tampil? Tekan tombol "Form tidak tampil? Klik di sini" di bar biru di atas.'; }, 25000);
 bingkai.src = tautan;
 ov.style.display = 'flex';
 if (window.AndroidExam) { try { plgSaatUjianDibuka(); } catch (e) {} }
@@ -1222,7 +1225,7 @@ if (el) return el;
 el = document.createElement('div'); el.id = 'plgPeringatan';
 plgGaya(el, 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:10000;background:rgba(15,23,42,0.75);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;');
 var kotak = plgGaya(document.createElement('div'), 'background:#ffffff;border-radius:16px;padding:22px;max-width:340px;width:100%;font-family:sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.4);');
-var judul = plgGaya(document.createElement('div'), 'color:#b45309;font-size:18px;font-weight:800;margin-bottom:10px;'); judul.textContent = 'PERINGATAN';
+var judul = plgGaya(document.createElement('div'), 'color:#b45309;font-size:18px;font-weight:800;margin-bottom:10px;'); judul.textContent = 'PERINGATAN'; judul.id = 'plgPeringatanJudul';
 var teks = plgGaya(document.createElement('p'), 'margin:0 0 18px 0;color:#1e293b;font-size:16px;font-weight:600;line-height:1.4;'); teks.id = 'plgPeringatanTeks';
 var ok = plgGaya(document.createElement('button'), 'background:#0584c6;color:#ffffff;border:0;border-radius:10px;padding:10px 28px;font-weight:700;font-size:15px;');
 ok.type = 'button'; ok.textContent = 'OK';
@@ -1233,7 +1236,14 @@ return el;
 }
 function plgTampilPeringatan(n) {
 var el = plgBuatPeringatan();
+document.getElementById('plgPeringatanJudul').textContent = 'PERINGATAN';
 document.getElementById('plgPeringatanTeks').textContent = PLG_TEKS_PERINGATAN(n);
+el.style.display = 'flex';
+}
+function plgTampilInfo(judul, teks) {
+var el = plgBuatPeringatan();
+document.getElementById('plgPeringatanJudul').textContent = judul;
+document.getElementById('plgPeringatanTeks').textContent = teks;
 el.style.display = 'flex';
 }
 function plgPerbaruiPeringatan(n) {
@@ -1247,7 +1257,7 @@ el = document.createElement('div'); el.id = 'plgKunci';
 plgGaya(el, 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:10001;background:#b91c1c;color:#ffffff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:auto;font-family:sans-serif;text-align:center;box-sizing:border-box;');
 var judul = plgGaya(document.createElement('div'), 'font-size:22px;font-weight:800;line-height:1.25;margin-bottom:12px;'); judul.textContent = 'UJIAN TERKUNCI KARENA PELANGGARAN';
 var alasan = plgGaya(document.createElement('p'), 'margin:0 0 6px 0;font-size:16px;font-weight:700;'); alasan.id = 'plgKunciAlasan';
-var info = plgGaya(document.createElement('p'), 'margin:0 0 16px 0;font-size:14px;max-width:320px;line-height:1.4;'); info.textContent = 'Panggil pengawas ruang. Jawaban Anda di Form tidak hilang. Masukkan Kode Reset dari pengawas untuk melanjutkan.';
+var info = plgGaya(document.createElement('p'), 'margin:0 0 16px 0;font-size:14px;max-width:320px;line-height:1.4;'); info.id = 'plgKunciInfo'; info.textContent = 'Panggil pengawas ruang. Jawaban Anda di Form tidak hilang. Masukkan Kode Reset dari pengawas untuk melanjutkan.';
 var input = plgGaya(document.createElement('input'), 'width:100%;max-width:260px;box-sizing:border-box;padding:12px;border:0;border-radius:10px;font-size:18px;text-align:center;color:#1e293b;background:#ffffff;');
 input.id = 'plgKunciKode'; input.type = 'text'; input.maxLength = 8; input.placeholder = 'Kode Reset';
 input.setAttribute('autocomplete', 'off'); input.setAttribute('autocapitalize', 'off'); input.setAttribute('autocorrect', 'off'); input.setAttribute('spellcheck', 'false');
@@ -1266,6 +1276,7 @@ plgTulis(PLG_LS_KUNCI, k);
 var pr = document.getElementById('plgPeringatan'); if (pr) pr.style.display = 'none';
 var el = plgBuatKunci();
 document.getElementById('plgKunciAlasan').textContent = 'Penyebab: ' + (PLG_LABEL[jenis] || 'Pelanggaran aturan ujian');
+document.getElementById('plgKunciInfo').textContent = (jenis === 'SEMATAN_LEPAS') ? 'Form sebelumnya sudah ditutup. Panggil pengawas ruang dan masukkan Kode Reset untuk membuka ujian kembali.' : 'Panggil pengawas ruang. Jawaban Anda di Form tidak hilang. Masukkan Kode Reset dari pengawas untuk melanjutkan.';
 el.style.display = 'flex';
 }
 function plgHapusKunci() {
@@ -1324,6 +1335,15 @@ while (antrian.length > 30) antrian.shift();
 plgTulis(PLG_LS_ANTRIAN, antrian);
 var n = plgHitungBaca() + 1;
 plgHitungTulis(n);
+if (jenis === 'SEMATAN_LEPAS') {   // melepas sematan di tengah ujian: langsung terkunci, Form ditutup, kembali ke beranda
+plgTulis(PLG_LS_KUNCI, { pemilik: plgPemilik(), alasan: jenis, nomor: n, server: false });
+var pw = document.getElementById('plgPeringatan'); if (pw) pw.style.display = 'none';
+var kl = document.getElementById('plgKunci'); if (kl) kl.style.display = 'none';
+plgTutupUjian();
+plgTampilInfo('UJIAN TERKUNCI', 'Sematan layar dilepas saat ujian. Ujian terkunci dan Form ditutup. Panggil pengawas untuk Kode Reset, lalu buka ujian lagi.');
+plgKirim();
+return true;
+}
 var kunciTampil = document.getElementById('plgKunci');
 if (!(kunciTampil && kunciTampil.style.display === 'flex')) {
 if (n > MAKS_PELANGGARAN) plgTampilKunci(jenis, n, false); else plgTampilPeringatan(n);
@@ -1378,6 +1398,62 @@ var kunci = plgKunciBaca();
 if (kunci) plgTampilKunci(kunci.alasan, kunci.nomor, kunci.server);
 plgKirim();
 setTimeout(function() { if (ujianSedangDibuka) plgCekStatus(); }, kunci ? 0 : Math.floor(Math.random() * 2500));   // acak: 600+ siswa membuka ujian bersamaan
+}
+// Menutup layar ujian seperti tombol "Kembali" (kYa.onclick): Form dikosongkan dan siswa kembali ke beranda.
+function plgTutupUjian() {
+var ov = document.getElementById('examOverlay'), fr = document.getElementById('examFrame'), kt = document.getElementById('examConfirm'), ku = document.getElementById('examUlangKonfirm');
+if (kt) kt.style.display = 'none';
+if (ku) ku.style.display = 'none';
+if (ov) ov.style.display = 'none';
+if (fr) fr.src = 'about:blank';
+ujianSedangDibuka = false;
+if (window.AndroidExam) { try { window.AndroidExam.setUjianAktif(false); } catch (e) {} }
+clearTimeout(examNoticeTimer);
+if (window.__sesiHabis) location.reload(); else if (!dataAwalSiswaSiap && currentUser && currentUser.role === 'student') { dataAwalSiswaCoba = 0; muatDataAwalSiswa(); }
+}
+
+// Tombol "Keluar Aplikasi": hanya di halaman login. Aplikasi melepas sematan lalu menutup dirinya.
+function plgPasangTombolKeluar() {
+if (document.getElementById('btnKeluarApp')) return;
+var form = document.getElementById('loginForm');
+if (!form || !form.parentNode) return;
+var bungkus = plgGaya(document.createElement('div'), 'padding:0 20px 20px 20px;');
+var b = plgGaya(document.createElement('button'), 'width:100%;background:#e2e8f0;color:#334155;border:0;border-radius:8px;padding:10px;font-weight:700;font-size:14px;');
+b.type = 'button'; b.id = 'btnKeluarApp'; b.textContent = 'Keluar Aplikasi';
+b.onclick = function() { try { window.AndroidExam.keluarAplikasi(); } catch (e) {} };
+bungkus.appendChild(b); form.parentNode.appendChild(bungkus);
+}
+
+// Tombol "Muat Ulang" di bar Form (APK). Sebelum Form pernah tampil: langsung dimuat ulang.
+// Sesudah Form pernah tampil: minta konfirmasi dulu, karena isian di Form akan hilang.
+function examMuatUlangApk() {
+var ov = document.getElementById('examOverlay');
+if (!ov) return;
+if (!examSudahMuat) { examMuatUlangSekarang(); return; }
+var k = document.getElementById('examUlangKonfirm');
+if (!k) {
+k = plgGaya(document.createElement('div'), 'position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.6);display:none;align-items:center;justify-content:center;padding:16px;');
+k.id = 'examUlangKonfirm';
+var kb = plgGaya(document.createElement('div'), 'background:#ffffff;border-radius:16px;padding:20px;max-width:340px;width:100%;font-family:sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.3);');
+var kp = plgGaya(document.createElement('p'), 'margin:0 0 16px 0;color:#1e293b;font-size:15px;font-weight:600;'); kp.textContent = 'Muat ulang Form? Isian yang sudah Anda isi akan hilang.';
+var kBatal = plgGaya(document.createElement('button'), 'background:#0584c6;color:#ffffff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;margin-right:8px;'); kBatal.type = 'button'; kBatal.textContent = 'Batal';
+var kYa2 = plgGaya(document.createElement('button'), 'background:#e2e8f0;color:#334155;border:0;border-radius:10px;padding:10px 14px;font-weight:700;'); kYa2.type = 'button'; kYa2.textContent = 'Muat Ulang';
+kBatal.onclick = function() { k.style.display = 'none'; };
+kYa2.onclick = function() { k.style.display = 'none'; examMuatUlangSekarang(); };
+kb.appendChild(kp); kb.appendChild(kBatal); kb.appendChild(kYa2); k.appendChild(kb); ov.appendChild(k);
+}
+k.style.display = 'flex';
+}
+function examMuatUlangSekarang() {
+var ov = document.getElementById('examOverlay'), fr = document.getElementById('examFrame'), pita = document.getElementById('examNotice');
+var tautan = ov ? ov.getAttribute('data-embed') : '';
+if (!ov || !fr || !tautan) return;
+examSudahMuat = false;
+if (pita) { pita.textContent = 'Form sedang dimuat. Tunggu sampai soal bisa dipilih...'; pita.style.display = 'block'; }
+clearTimeout(examNoticeTimer);
+examNoticeTimer = setTimeout(function() { if (ujianSedangDibuka && pita) pita.textContent = 'Form belum tampil? Tekan tombol \"Muat Ulang\" di bar biru di atas.'; }, 25000);
+fr.src = 'about:blank';
+setTimeout(function() { if (ujianSedangDibuka) fr.src = tautan; }, 100);
 }
 window.addEventListener('online', function() { plgKirim(); });
 document.addEventListener('visibilitychange', function() { if (!document.hidden) plgKirim(); });
