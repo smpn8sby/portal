@@ -2835,3 +2835,66 @@ showToast("Daftar hadir dihapus.", "success");
 showToast(pesanGalat(err, "Gagal menghapus."), "error");
 }).hapusDaftarHadir(id);
 }
+
+// ======================================================================
+// MENU "KODE RESET" (Tahap C): guru hanya melihat dan menyalin; admin juga bisa mengganti.
+// Kode dipakai siswa untuk membuka layar ujian yang terkunci karena pelanggaran (di aplikasi APK).
+// Hak akses sebenarnya dijaga server (Code.gs); tampilan di sini hanya mengikuti peran.
+// ======================================================================
+var kodeResetMuat = 0;
+function kodeResetEl() {
+var el = document.getElementById('view-shared-kode');
+if (!el) {
+el = document.createElement('div'); el.id = 'view-shared-kode'; el.className = 'tab-content max-w-6xl mx-auto mt-2';
+var induk = document.getElementById('view-shared-hasil').parentNode; induk.appendChild(el);
+}
+return el;
+}
+function siapkanHalamanKode() {
+var el = kodeResetEl(); el.classList.add('active');
+var admin = currentUser && currentUser.role === 'admin';
+el.innerHTML = '<div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;max-width:520px;">' +
+'<h3 style="margin:0 0 6px 0;font-size:18px;font-weight:700;color:#1e293b;"><i class="fa-solid fa-key" style="color:#2563eb;"></i> Kode Reset Ujian</h3>' +
+'<p style="margin:0 0 14px 0;font-size:13px;color:#64748b;">Berikan kode ini kepada siswa yang layar ujiannya terkunci karena pelanggaran. Setelah kode dimasukkan, hitungan pelanggaran siswa itu kembali ke 0 dan jawaban Form tidak hilang.</p>' +
+'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span id="kodeResetNilai" style="font:700 26px monospace;letter-spacing:2px;color:#0f172a;background:#f1f5f9;border-radius:10px;padding:8px 16px;min-width:120px;text-align:center;">...</span>' +
+'<button type="button" id="kodeResetSalin" onclick="salinKodeReset()" style="background:#e2e8f0;color:#334155;border:0;border-radius:10px;padding:10px 14px;font-weight:700;" disabled><i class="fa-solid fa-copy"></i> Salin</button></div>' +
+'<p id="kodeResetInfo" style="margin:10px 0 0 0;font-size:13px;color:#64748b;"></p>' +
+(admin ?
+'<div style="margin-top:18px;padding-top:16px;border-top:1px solid #e2e8f0;"><label for="kodeResetBaru" style="display:block;font-size:13px;font-weight:700;color:#334155;margin-bottom:6px;">Ganti kode (4 sampai 8 karakter, tanpa spasi)</label>' +
+'<div style="display:flex;gap:8px;flex-wrap:wrap;"><input id="kodeResetBaru" type="text" maxlength="8" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1 1 140px;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:16px;">' +
+'<button type="button" id="kodeResetSimpan" onclick="simpanKodeReset()" style="background:#2563eb;color:#ffffff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;">Simpan Kode Baru</button></div>' +
+'<p style="margin:8px 0 0 0;font-size:12px;color:#64748b;">Kode baru berlaku seketika dan kode lama langsung tidak bisa dipakai. Huruf besar dan kecil dibedakan.</p></div>'
+: '<p style="margin:14px 0 0 0;font-size:12px;color:#64748b;">Hanya admin yang dapat mengganti kode.</p>') +
+'</div>';
+var seri = ++kodeResetMuat;
+google.script.run
+.withSuccessHandler(function(r) { if (seri === kodeResetMuat) tampilKodeReset(r); })
+.withFailureHandler(function() { if (seri === kodeResetMuat) { dkEl('kodeResetNilai').textContent = '-'; dkEl('kodeResetInfo').textContent = 'Gagal memuat dari server. Buka menu ini lagi.'; } })
+.getKodeReset();
+}
+function tampilKodeReset(r) {
+var nilai = dkEl('kodeResetNilai'), info = dkEl('kodeResetInfo'), salin = dkEl('kodeResetSalin');
+if (!nilai || !r) return;
+if (r.status === 'success' && r.diatur) { nilai.textContent = r.kode; salin.disabled = false; info.textContent = ''; }
+else { nilai.textContent = '-'; salin.disabled = true; info.textContent = (currentUser.role === 'admin') ? 'Kode Reset belum diatur. Isi kode baru di bawah.' : 'Kode Reset belum diatur oleh admin.'; }
+}
+function salinKodeReset() {
+var kode = dkEl('kodeResetNilai').textContent;
+if (!kode || kode === '-' || kode === '...') return;
+var t = document.createElement('textarea'); t.value = kode; document.body.appendChild(t); t.select();
+try { document.execCommand('copy'); showToast('Kode Reset disalin!', 'success'); } catch (e) { showToast('Gagal menyalin. Salin manual.', 'error'); }
+document.body.removeChild(t);
+}
+function simpanKodeReset() {
+var inp = dkEl('kodeResetBaru'), btn = dkEl('kodeResetSimpan'), kode = inp.value;
+if (kode.length < 4 || kode.length > 8 || /\s/.test(kode)) { showToast('Kode harus 4 sampai 8 karakter, tanpa spasi.', 'error'); return; }
+btn.disabled = true;
+google.script.run
+.withSuccessHandler(function(r) {
+btn.disabled = false;
+if (r && r.status === 'success') { inp.value = ''; tampilKodeReset({ status: 'success', diatur: true, kode: r.kode }); showToast('Kode Reset diganti. Kode lama tidak berlaku lagi.', 'success'); }
+else { showToast((r && r.message) ? r.message : 'Gagal menyimpan kode.', 'error'); }
+})
+.withFailureHandler(function() { btn.disabled = false; showToast('Gagal terhubung ke server. Coba lagi.', 'error'); })
+.setKodeReset(kode);
+}
