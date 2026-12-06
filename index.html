@@ -1147,7 +1147,7 @@ ttl.id = 'examTitle'; ttl.style.cssText = 'flex:1;overflow:hidden;text-overflow:
 var btnDirect = document.createElement('button');
 btnDirect.type = 'button'; btnDirect.id = 'examDirect'; btnDirect.textContent = window.AndroidExam ? 'Muat Ulang' : 'Form tidak tampil? Klik di sini';
 btnDirect.style.cssText = 'background:rgba(255,255,255,0.2);color:#ffffff;border:1px solid rgba(255,255,255,0.5);border-radius:8px;padding:6px 10px;font-size:12px;';
-bar.appendChild(btnBack); bar.appendChild(ttl); bar.appendChild(btnDirect);
+bar.appendChild(btnBack); bar.appendChild(ttl); if (window.AndroidExam) { try { bar.appendChild(stBuatEl()); } catch (e) {} } bar.appendChild(btnDirect);
 var fr = document.createElement('iframe');
 fr.id = 'examFrame'; fr.style.cssText = 'flex:1 1 auto;min-height:0;border:0;width:100%;'; fr.setAttribute('allow', 'fullscreen');
 var info = document.createElement('div');
@@ -1455,6 +1455,74 @@ examNoticeTimer = setTimeout(function() { if (ujianSedangDibuka && pita) pita.te
 fr.src = 'about:blank';
 setTimeout(function() { if (ujianSedangDibuka) fr.src = tautan; }, 100);
 }
+// ======================================================================
+// STATUS PERANGKAT (hanya APK): jam, baterai, jaringan.
+// Tampil di bar biru layar ujian (di sebelah tombol Muat Ulang) dan sebagai baris tipis di atas halaman login/beranda.
+// Data baterai dan jenis jaringan dari aplikasi (AndroidExam.statusPerangkat). Bar jaringan: Wi-Fi = kekuatan sinyal,
+// data seluler = kualitas koneksi (dari navigator.connection), karena sinyal radio seluler butuh izin telepon.
+// ======================================================================
+var stDaftar = [], stPewaktu = null;
+function stNode(tag, css, teks) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (teks !== undefined) e.textContent = teks; return e; }
+function stLevelKoneksi() {
+var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+if (!c) return 0;
+var t = c.effectiveType, rtt = c.rtt, dl = c.downlink;
+if (t === 'slow-2g' || t === '2g') return 1;
+if (t === '3g') return 2;
+if (typeof rtt === 'number' && rtt > 0) { if (rtt <= 150 && dl >= 1.5) return 4; if (rtt <= 400) return 3; return 2; }
+return 3;
+}
+function stBaca() {
+var d = new Date(), s = { jam: plgDua(d.getHours()) + ':' + plgDua(d.getMinutes()), b: -1, c: false, j: '?', bars: 0 }, p = null;
+try { if (window.AndroidExam && window.AndroidExam.statusPerangkat) p = JSON.parse(window.AndroidExam.statusPerangkat()); } catch (e) { p = null; }
+if (p) { s.b = (typeof p.b === 'number') ? p.b : -1; s.c = !!p.c; s.j = p.j || '?'; if (s.j === 'wifi' && typeof p.w === 'number' && p.w >= 0) s.bars = Math.max(1, Math.min(4, p.w)); }
+if (navigator.onLine === false) s.j = 'putus';
+if (s.j !== 'putus' && !s.bars) s.bars = stLevelKoneksi();
+return s;
+}
+function stIsi(w, s) {
+var jam = w.childNodes[0], bat = w.childNodes[1], net = w.childNodes[2], i;
+jam.textContent = s.jam;
+while (bat.firstChild) bat.removeChild(bat.firstChild);
+if (s.b >= 0) {
+var warna = s.b < 15 ? '#f87171' : (s.b < 30 ? '#fbbf24' : '#ffffff');
+var luar = stNode('span', 'display:inline-block;width:18px;height:9px;border:1px solid ' + warna + ';border-radius:2px;padding:1px;box-sizing:border-box;');
+luar.appendChild(stNode('span', 'display:block;height:100%;width:' + Math.max(4, s.b) + '%;background:' + warna + ';'));
+bat.appendChild(luar); bat.appendChild(stNode('span', 'color:' + warna + ';', s.b + '%' + (s.c ? '\u26A1' : '')));
+}
+while (net.firstChild) net.removeChild(net.firstChild);
+if (s.j === 'putus') { net.appendChild(stNode('span', 'color:#f87171;', 'Putus')); return; }
+net.appendChild(stNode('span', '', s.j === 'wifi' ? 'Wi-Fi' : (s.j === 'data' ? 'Data' : 'Jaringan')));
+if (s.bars > 0) {
+var t = stNode('span', 'display:inline-flex;align-items:flex-end;gap:1px;height:10px;');
+for (i = 1; i <= 4; i++) t.appendChild(stNode('span', 'display:block;width:3px;height:' + (2 + i * 2) + 'px;background:' + (i <= s.bars ? '#ffffff' : 'rgba(255,255,255,0.35)') + ';'));
+net.appendChild(t);
+}
+}
+function stPerbarui() { var s = stBaca(); for (var i = 0; i < stDaftar.length; i++) { try { stIsi(stDaftar[i], s); } catch (e) {} } }
+function stBuatEl() {
+var w = stNode('span', 'display:inline-flex;align-items:center;gap:8px;flex-shrink:0;font:600 11px sans-serif;line-height:1;white-space:nowrap;color:#ffffff;');
+w.appendChild(stNode('span', ''));
+w.appendChild(stNode('span', 'display:inline-flex;align-items:center;gap:3px;'));
+w.appendChild(stNode('span', 'display:inline-flex;align-items:center;gap:3px;'));
+stDaftar.push(w); stIsi(w, stBaca());
+if (!stPewaktu) stPewaktu = setInterval(stPerbarui, 5000);
+return w;
+}
+// Baris tipis (20px) di atas halaman login dan beranda. Tinggi halaman dikurangi 20px agar tidak ada yang terpotong.
+function stPasangBaris() {
+if (!window.AndroidExam || document.getElementById('stBaris')) return;
+var gaya = document.createElement('style');
+gaya.textContent = '#login-page{min-height:calc(100vh - 20px) !important;}#dashboard-page{height:calc(100vh - 20px) !important;}';
+document.head.appendChild(gaya);
+var baris = stNode('div', 'height:20px;background:#0584c6;display:flex;align-items:center;padding:0 10px;box-sizing:border-box;');
+baris.id = 'stBaris';
+var w = stBuatEl(); w.style.width = '100%'; w.style.justifyContent = 'space-between';
+baris.appendChild(w); document.body.insertBefore(baris, document.body.firstChild);
+}
+window.addEventListener('online', function() { stPerbarui(); });
+window.addEventListener('offline', function() { stPerbarui(); });
+if (window.AndroidExam) { if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function() { try { stPasangBaris(); } catch (e) {} }); } else { try { stPasangBaris(); } catch (e) {} } }
 window.addEventListener('online', function() { plgKirim(); });
 document.addEventListener('visibilitychange', function() { if (!document.hidden) plgKirim(); });
 
