@@ -1199,7 +1199,7 @@ if (window.AndroidExam) { try { plgSaatUjianDibuka(); } catch (e) {} }
 var MAKS_PELANGGARAN = 3; // HARUS sama dengan MAKS_PELANGGARAN di Code.gs
 var PLG_LS_KUNCI = 'smpn8_plg_kunci', PLG_LS_ANTRIAN = 'smpn8_plg_antrian', PLG_LS_HITUNG = 'smpn8_plg_hitung';
 var PLG_TEKS_PERINGATAN = function(n) { return 'Pelanggaran ke-' + n + ' dari ' + MAKS_PELANGGARAN + '. Pelanggaran berikutnya akan mengunci ujian'; };
-var PLG_LABEL = { LAYAR_MATI: 'Layar dimatikan', KELUAR_APLIKASI: 'Keluar dari aplikasi ujian', SEMATAN_LEPAS: 'Sematan layar dilepas' };
+var PLG_LABEL = { LAYAR_MATI: 'Layar dimatikan', KELUAR_APLIKASI: 'Keluar dari aplikasi ujian', SEMATAN_LEPAS: 'Sematan layar dilepas', JENDELA_LAIN: 'Jendela aplikasi lain terdeteksi' };
 var plgSedangKirim = false, plgWaktuKirim = 0, plgTimerUlang = null, plgJeda = 0, plgPenunggu = [], plgIdTerlihat = [], plgSedangBuka = false;
 
 function plgBaca(kunci, awal) { try { var v = localStorage.getItem(kunci); return v ? JSON.parse(v) : awal; } catch (e) { return awal; } }
@@ -1276,7 +1276,7 @@ plgTulis(PLG_LS_KUNCI, k);
 var pr = document.getElementById('plgPeringatan'); if (pr) pr.style.display = 'none';
 var el = plgBuatKunci();
 document.getElementById('plgKunciAlasan').textContent = 'Penyebab: ' + (PLG_LABEL[jenis] || 'Pelanggaran aturan ujian');
-document.getElementById('plgKunciInfo').textContent = (jenis === 'SEMATAN_LEPAS') ? 'Form sebelumnya sudah ditutup. Panggil pengawas ruang dan masukkan Kode Reset untuk membuka ujian kembali.' : 'Panggil pengawas ruang. Jawaban Anda di Form tidak hilang. Masukkan Kode Reset dari pengawas untuk melanjutkan.';
+document.getElementById('plgKunciInfo').textContent = (jenis === 'SEMATAN_LEPAS') ? 'Form sebelumnya sudah ditutup. Panggil pengawas ruang dan masukkan Kode Reset untuk membuka ujian kembali.' : ((jenis === 'JENDELA_LAIN') ? 'Terdeteksi jendela aplikasi lain di atas ujian. Panggil pengawas ruang untuk memeriksa HP Anda. Jawaban Anda di Form tidak hilang. Masukkan Kode Reset dari pengawas untuk melanjutkan.' : 'Panggil pengawas ruang. Jawaban Anda di Form tidak hilang. Masukkan Kode Reset dari pengawas untuk melanjutkan.');
 el.style.display = 'flex';
 }
 function plgHapusKunci() {
@@ -1341,6 +1341,13 @@ var pw = document.getElementById('plgPeringatan'); if (pw) pw.style.display = 'n
 var kl = document.getElementById('plgKunci'); if (kl) kl.style.display = 'none';
 plgTutupUjian();
 plgTampilInfo('UJIAN TERKUNCI', 'Sematan layar dilepas saat ujian. Ujian terkunci dan Form ditutup. Panggil pengawas untuk Kode Reset, lalu buka ujian lagi.');
+plgKirim();
+return true;
+}
+if (jenis === 'JENDELA_LAIN') {   // aplikasi lain mengambil fokus (mis. jendela mengambang): langsung terkunci, Form TETAP ada di bawah layar merah
+var pw2 = document.getElementById('plgPeringatan'); if (pw2) pw2.style.display = 'none';
+var kl2 = document.getElementById('plgKunci');
+if (!(kl2 && kl2.style.display === 'flex')) plgTampilKunci(jenis, n, false);
 plgKirim();
 return true;
 }
