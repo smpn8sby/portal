@@ -1375,7 +1375,7 @@ if (!ok) { akhir(); plgPesanKunci('Belum terhubung ke server. Periksa sinyal lal
 google.script.run
 .withSuccessHandler(function(res) {
 if (selesai) return; akhir();
-if (res && res.status === 'success') { plgHitungTulis(0); plgHapusKunci(); input.value = ''; }
+if (res && res.status === 'success') { plgHitungTulis(0); plgHapusKunci(); input.value = ''; plgKabariAppKunci(true, ''); }
 else { plgPesanKunci(res && res.message ? res.message : 'Kode Reset salah.'); }
 })
 .withFailureHandler(function() { if (selesai) return; akhir(); plgPesanKunci('Belum terhubung ke server. Periksa sinyal lalu tekan Buka Kunci lagi.'); })
@@ -1383,6 +1383,34 @@ else { plgPesanKunci(res && res.message ? res.message : 'Kode Reset salah.'); }
 });
 plgKirim();
 }
+
+// Mengabari aplikasi (lapisan penutup merah native di atas jendela mengambang) tentang hasil pembukaan kunci.
+function plgKabariAppKunci(sukses, pesan) {
+try { if (window.AndroidExam && window.AndroidExam.hasilKunci) window.AndroidExam.hasilKunci(!!sukses, String(pesan || '')); } catch (e) {}
+}
+// Dipanggil aplikasi saat siswa memasukkan Kode Reset di lapisan penutup native. Logikanya sama dengan plgBukaKunci.
+window.plgBukaKunciApp = function(kode) {
+kode = String(kode || '').trim();
+if (!kode) { plgKabariAppKunci(false, 'Masukkan Kode Reset dari pengawas.'); return; }
+if (plgSedangBuka) return;
+plgSedangBuka = true;
+var selesai = false;
+var penjaga = setTimeout(function() { akhir(); plgKabariAppKunci(false, 'Tidak ada jawaban dari server. Periksa sinyal lalu tekan Buka Kunci lagi.'); }, 30000);
+function akhir() { if (selesai) return; selesai = true; clearTimeout(penjaga); plgSedangBuka = false; }
+plgPenunggu.push(function(ok) {
+if (selesai) return;
+if (!ok) { akhir(); plgKabariAppKunci(false, 'Belum terhubung ke server. Periksa sinyal lalu tekan Buka Kunci lagi.'); return; }
+google.script.run
+.withSuccessHandler(function(res) {
+if (selesai) return; akhir();
+if (res && res.status === 'success') { plgHitungTulis(0); plgHapusKunci(); plgKabariAppKunci(true, ''); }
+else { plgKabariAppKunci(false, res && res.message ? res.message : 'Kode Reset salah.'); }
+})
+.withFailureHandler(function() { if (selesai) return; akhir(); plgKabariAppKunci(false, 'Belum terhubung ke server. Periksa sinyal lalu tekan Buka Kunci lagi.'); })
+.bukaKunciPelanggaran(kode);
+});
+plgKirim();
+};
 
 // ---- status dari server ----
 function plgTerapkanStatus(res) {
