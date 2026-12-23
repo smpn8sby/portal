@@ -2898,3 +2898,79 @@ else { showToast((r && r.message) ? r.message : 'Gagal menyimpan kode.', 'error'
 .withFailureHandler(function() { btn.disabled = false; showToast('Gagal terhubung ke server. Coba lagi.', 'error'); })
 .setKodeReset(kode);
 }
+
+// ======================================================================
+// MENU "TOKEN": guru dan admin melihat token masuk Form yang sedang berlaku, beserta hitung mundur.
+// Token berganti tiap 15 menit (menit 00, 15, 30, 45) dan berlaku untuk semua kelas dan semua mapel yang aktif.
+// Hitung mundur dijalankan di browser dari sisa detik yang dikirim server; server hanya ditanya saat menu dibuka
+// dan sekali tiap token berganti (dengan jeda acak 0-1,5 detik agar banyak guru tidak menembak bersamaan).
+// ======================================================================
+var tokenAkhirMs = 0, tokenDurasi = 900, tokenPewaktu = null, tokenSedangMuat = false;
+function tokenEl() {
+var el = document.getElementById('view-shared-token');
+if (!el) {
+el = document.createElement('div'); el.id = 'view-shared-token'; el.className = 'tab-content max-w-6xl mx-auto mt-2';
+var induk = document.getElementById('view-shared-hasil').parentNode; induk.appendChild(el);
+}
+return el;
+}
+function siapkanHalamanToken() {
+var el = tokenEl(); el.classList.add('active');
+tokenAkhirMs = 0;
+el.innerHTML = '<div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;max-width:520px;">' +
+'<h3 style="margin:0 0 6px 0;font-size:18px;font-weight:700;color:#1e293b;"><i class="fa-solid fa-ticket" style="color:#2563eb;"></i> Token Masuk Form</h3>' +
+'<p style="margin:0 0 14px 0;font-size:13px;color:#64748b;">Siswa mengetik token ini setiap akan membuka Form mata pelajaran. Token berganti tiap 15 menit dan berlaku untuk semua kelas dan semua mapel yang aktif. Siswa yang sudah berada di dalam Form tidak perlu mengetik ulang.</p>' +
+'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span id="tokenNilai" style="font:700 30px monospace;letter-spacing:4px;color:#0f172a;background:#f1f5f9;border-radius:10px;padding:8px 16px;min-width:150px;text-align:center;">...</span>' +
+'<button type="button" id="tokenSalin" onclick="salinToken()" style="background:#e2e8f0;color:#334155;border:0;border-radius:10px;padding:10px 14px;font-weight:700;" disabled><i class="fa-solid fa-copy"></i> Salin</button>' +
+'<button type="button" onclick="tokenMuat()" style="background:#ffffff;color:#334155;border:1px solid #cbd5e1;border-radius:10px;padding:10px 14px;font-weight:700;"><i class="fa-solid fa-arrows-rotate"></i> Segarkan</button></div>' +
+'<div style="margin-top:14px;font-size:14px;font-weight:700;color:#334155;">Berganti dalam <span id="tokenSisa" style="font:700 18px monospace;">--:--</span></div>' +
+'<div style="margin-top:6px;height:8px;background:#e2e8f0;border-radius:9999px;overflow:hidden;"><div id="tokenBar" style="height:100%;width:0;background:#2563eb;transition:width 1s linear;"></div></div>' +
+'<p id="tokenInfo" style="margin:10px 0 0 0;font-size:13px;color:#b91c1c;font-weight:600;"></p>' +
+'</div>';
+tokenMuat();
+if (!tokenPewaktu) tokenPewaktu = setInterval(tokenTick, 1000);
+}
+function tokenMuat() {
+if (tokenSedangMuat) return;
+tokenSedangMuat = true;
+google.script.run
+.withSuccessHandler(function(r) { tokenSedangMuat = false; tokenTampil(r); })
+.withFailureHandler(function() { tokenSedangMuat = false; tokenAkhirMs = 0; tokenTampil({ status: 'error', message: 'Gagal memuat dari server. Periksa sinyal, lalu tekan Segarkan.' }); })
+.getTokenSaatIni();
+}
+function tokenTampil(r) {
+var nilai = dkEl('tokenNilai'), info = dkEl('tokenInfo'), salin = dkEl('tokenSalin');
+if (!nilai || !r) return;
+if (r.status === 'success') {
+nilai.textContent = r.token; salin.disabled = false; info.textContent = '';
+tokenDurasi = r.durasi || 900; tokenAkhirMs = Date.now() + r.sisa * 1000;
+tokenTick();
+} else {
+nilai.textContent = '-'; salin.disabled = true; tokenAkhirMs = 0;
+info.textContent = r.message || 'Token tidak tersedia.';
+dkEl('tokenSisa').textContent = '--:--'; dkEl('tokenBar').style.width = '0';
+}
+}
+function tokenTick() {
+var el = document.getElementById('view-shared-token');
+if (!el || !el.classList.contains('active')) { clearInterval(tokenPewaktu); tokenPewaktu = null; return; }
+if (!tokenAkhirMs) return;
+var sisa = Math.ceil((tokenAkhirMs - Date.now()) / 1000);
+if (sisa <= 0) {
+tokenAkhirMs = 0;
+dkEl('tokenSisa').textContent = '00:00'; dkEl('tokenBar').style.width = '0'; dkEl('tokenNilai').textContent = '...'; dkEl('tokenSalin').disabled = true;
+setTimeout(function() { tokenMuat(); }, Math.floor(Math.random() * 1500));
+return;
+}
+var s = dkEl('tokenSisa');
+s.textContent = ('0' + Math.floor(sisa / 60)).slice(-2) + ':' + ('0' + (sisa % 60)).slice(-2);
+s.style.color = sisa <= 60 ? '#b91c1c' : '#334155';
+dkEl('tokenBar').style.width = Math.max(0, Math.min(100, sisa / tokenDurasi * 100)) + '%';
+}
+function salinToken() {
+var kode = dkEl('tokenNilai').textContent;
+if (!kode || kode === '-' || kode === '...') return;
+var t = document.createElement('textarea'); t.value = kode; document.body.appendChild(t); t.select();
+try { document.execCommand('copy'); showToast('Token disalin!', 'success'); } catch (e) { showToast('Gagal menyalin. Salin manual.', 'error'); }
+document.body.removeChild(t);
+}

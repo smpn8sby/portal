@@ -940,7 +940,7 @@ var ujianSedangDibuka = false;
   // Jaringan sekolah sering lemah, jadi setiap permintaan diberi batas waktu.
   // Fungsi yang hanya MEMBACA atau LOGIN diulang otomatis bila koneksi gagal.
   // Fungsi yang MENYIMPAN data tidak pernah diulang otomatis (agar tidak tersimpan dua kali).
-  var KELAS_LOGIN = { loginDenganKode: 1, loginStaf: 1, getDataAwalSiswa: 1, getStatusSaya: 1, getAllLinks: 1, getDaftarMapel: 1 };
+  var KELAS_LOGIN = { loginDenganKode: 1, loginStaf: 1, getDataAwalSiswa: 1, getStatusSaya: 1, getAllLinks: 1, getDaftarMapel: 1, bukaFormMapel: 1 };
   var KELAS_BACA = { getHasilUjian: 1, getBelumMengerjakanData: 1, getSemuaDataPeserta: 1, getAdministrasi: 1, getAllJadwal: 1, getAdministrasiGuru: 1, getDaftarGuru: 1, getPesertaRuang: 1, getListBeritaAcara: 1, getBeritaAcara: 1, getListDaftarHadir: 1, getDaftarHadir: 1, getDataGuruAdmin: 1, getDataTertinggi: 1 };
   // Tahap C: laporan pelanggaran memakai antrean + kirim ulang sendiri (plgKirim), jadi di sini tanpa ulang otomatis
   var KELAS_PELANGGARAN = { catatPelanggaran: 1, getStatusKunciSaya: 1, bukaKunciPelanggaran: 1 };
@@ -1037,6 +1037,7 @@ var daftarMapel = {};
 var modeHapusMapel = false;
 var dataAktif = {}, aktifSiap = false;
 var segarMapelMs = 0;
+var aktifSiswa = {};
 var dataAdministrasi = { tahun: '', namaAsesmen: '', kepsek: '', nip: '', proktor: '', nipProktor: '', ttdKepsek: '', ttdProktor: '' };
 try {
 var savedMapel = localStorage.getItem('smpn8_mapel');
@@ -1634,7 +1635,7 @@ window.addEventListener('orientationchange', resetGeserHalaman);
 window.addEventListener('pageshow', resetGeserHalaman);
 window.addEventListener('scroll', function() { if (window.pageXOffset || window.pageYOffset) resetGeserHalaman(); });
 // ==== KODE GURU/ADMIN dipisah ke staf.js dan baru diunduh saat guru/admin login (siswa tidak perlu mengunduhnya) ====
-var STAF_VERSI = '3'; // NAIKKAN angka ini (mis. '2') setiap kali staf.js diperbarui di GitHub, agar browser tidak memakai salinan lama
+var STAF_VERSI = '4'; // NAIKKAN angka ini (mis. '2') setiap kali staf.js diperbarui di GitHub, agar browser tidak memakai salinan lama
 var stafSiap = false, stafMemuat = false, stafAntrean = [];
 function muatSkripStaf(berhasil, gagal) {
 if (stafSiap) { berhasil(); return; }
@@ -1730,10 +1731,10 @@ menus = [
 { id: 'shared-hasil', label: 'Hasil Ujian', icon: 'fa-solid fa-square-poll-vertical' },
 { id: 'guru-analisis', label: 'Analisis', icon: 'fa-solid fa-chart-pie' },
 { id: 'admin-monitor', label: 'Monitoring', icon: 'fa-solid fa-gauge-high' },
-{ id: 'shared-kode', label: 'Kode Reset', icon: 'fa-solid fa-key' }
+{ id: 'shared-token', label: 'Token', icon: 'fa-solid fa-ticket' }, { id: 'shared-kode', label: 'Kode Reset', icon: 'fa-solid fa-key' }
  ];
 } else if (currentUser.role === 'guru') {
-menus = [ { id: 'guru-home', label: 'Dashboard', icon: 'fa-solid fa-house' }, { id: 'shared-belum', label: 'Belum Mengerjakan', icon: 'fa-solid fa-user-clock' }, { id: 'shared-hasil', label: 'Hasil Ujian', icon: 'fa-solid fa-table' }, { id: 'shared-ba', label: 'Berita Acara', icon: 'fa-solid fa-file-signature' }, { id: 'shared-dh', label: 'Daftar Hadir', icon: 'fa-solid fa-clipboard-list' }, { id: 'guru-analisis', label: 'Analisis', icon: 'fa-solid fa-chart-pie' }, { id: 'shared-kode', label: 'Kode Reset', icon: 'fa-solid fa-key' } ];
+menus = [ { id: 'guru-home', label: 'Dashboard', icon: 'fa-solid fa-house' }, { id: 'shared-belum', label: 'Belum Mengerjakan', icon: 'fa-solid fa-user-clock' }, { id: 'shared-hasil', label: 'Hasil Ujian', icon: 'fa-solid fa-table' }, { id: 'shared-ba', label: 'Berita Acara', icon: 'fa-solid fa-file-signature' }, { id: 'shared-dh', label: 'Daftar Hadir', icon: 'fa-solid fa-clipboard-list' }, { id: 'guru-analisis', label: 'Analisis', icon: 'fa-solid fa-chart-pie' }, { id: 'shared-token', label: 'Token', icon: 'fa-solid fa-ticket' }, { id: 'shared-kode', label: 'Kode Reset', icon: 'fa-solid fa-key' } ];
 } else {
 menus.push({ id: 'student-home', label: 'Dashboard', icon: 'fa-solid fa-house' });
 var kelasStr = currentUser.kelas ? currentUser.kelas.toUpperCase() : "";
@@ -1775,6 +1776,7 @@ if (tabId === 'guru-home') { displayTitle = 'DASHBOARD'; document.getElementById
 else if (tabId === 'shared-belum') { displayTitle = 'BELUM MENGERJAKAN'; document.getElementById('view-shared-belum').classList.add('active'); loadBelumMengerjakan(); }
 else if (tabId === 'shared-hasil') { displayTitle = 'HASIL UJIAN'; document.getElementById('view-shared-hasil').classList.add('active'); loadHasilUjian(); }
 else if (tabId === 'guru-analisis') { displayTitle = 'ANALISIS HASIL'; document.getElementById('view-guru-analisis').classList.add('active'); loadAnalisisData(); }
+else if (tabId === 'shared-token') { displayTitle = 'TOKEN'; siapkanHalamanToken(); }
 else if (tabId === 'shared-kode') { displayTitle = 'KODE RESET'; siapkanHalamanKode(); }
 else if (tabId === 'guru-ai') { openTab('guru-home'); return; } // sisa tab Generator Soal di penyimpanan browser
 else if (tabId === 'shared-ba') { displayTitle = 'BERITA ACARA'; document.getElementById('view-shared-ba').classList.add('active'); siapkanHalamanBA(tabLama !== tabId); }
@@ -1782,6 +1784,7 @@ else if (tabId === 'shared-dh') { displayTitle = 'DAFTAR HADIR'; document.getEle
 }
 else if (currentUser.role === 'admin') {
 if (tabId === 'admin-home') { displayTitle = 'DASHBOARD'; document.getElementById('view-admin-home').classList.add('active'); }
+else if (tabId === 'shared-token') { displayTitle = 'TOKEN'; siapkanHalamanToken(); }
 else if (tabId === 'shared-kode') { displayTitle = 'KODE RESET'; siapkanHalamanKode(); }
 else if (tabId === 'admin-monitor') { displayTitle = 'MONITORING'; document.getElementById('view-admin-monitor').classList.add('active'); monMuat(); }
 else if (tabId === 'admin-guru') { displayTitle = 'DATA GURU'; document.getElementById('view-admin-guru').classList.add('active'); loadAdminGuru(); }
@@ -1923,9 +1926,8 @@ var daftarSiswa = getMapelJenis(jenisAsesmen);
 if (daftarSiswa.length === 0) { grid.innerHTML = '<p class="text-slate-500 text-sm">Belum ada mata pelajaran untuk asesmen ini.</p>'; return; }
 for (var i = 0; i < daftarSiswa.length; i++) {
 (function(subject) {
-var url = '';
-if (cachedLinks && cachedLinks[jenisAsesmen] && cachedLinks[jenisAsesmen][subject]) url = String(cachedLinks[jenisAsesmen][subject]).trim();
-var mati = dataAwalSiswaSiap && url === '';
+var hidup = !!(aktifSiswa[jenisAsesmen] && aktifSiswa[jenisAsesmen][subject]);
+var mati = dataAwalSiswaSiap && !hidup;
 var card = document.createElement('div');
 if (mati) {
 card.className = "mapel-mati p-3 md:p-4 rounded-xl text-left flex items-center gap-3 md:gap-4";
@@ -1952,8 +1954,7 @@ showToast("Data tautan masih dimuat. Tunggu sebentar lalu ketuk lagi.", "info");
 dataAwalSiswaCoba = 0; muatDataAwalSiswa();
 return;
 }
-var u = (cachedLinks && cachedLinks[jenisAsesmen] && cachedLinks[jenisAsesmen][subject]) ? String(cachedLinks[jenisAsesmen][subject]).trim() : '';
-if (u !== '') { bukaFormUjian(u, subject); return; }
+if (aktifSiswa[jenisAsesmen] && aktifSiswa[jenisAsesmen][subject]) { mintaTokenMapel(jenisAsesmen, subject); return; }
 segarkanMapelDiam(jenisAsesmen, subject);
 };
 grid.appendChild(card);
@@ -1961,14 +1962,98 @@ grid.appendChild(card);
 }
 }
 
+// Kartu nonaktif diklik: tanpa pesan apa pun, HP diam-diam meminta data terbaru (maks. sekali per 20 detik).
+// Bila ternyata sudah diaktifkan admin, kotak token langsung muncul.
 function segarkanMapelDiam(jenis, subject) {
 if (dataAwalSiswaMuat || (Date.now() - segarMapelMs) < 20000) return;
 segarMapelMs = Date.now();
 dataAwalSiswaCoba = 0;
 muatDataAwalSiswa(function() {
-var u = (cachedLinks && cachedLinks[jenis] && cachedLinks[jenis][subject]) ? String(cachedLinks[jenis][subject]).trim() : '';
-if (u !== '' && currentUser && currentUser.role === 'student' && currentTab === jenis) bukaFormUjian(u, subject);
+if (aktifSiswa[jenis] && aktifSiswa[jenis][subject] && currentUser && currentUser.role === 'student' && currentTab === jenis) mintaTokenMapel(jenis, subject);
 });
+}
+
+// ==== TOKEN MASUK FORM (siswa): kotak isian token; link Form baru diterima dari server setelah token benar ====
+var tokenModalTarget = null, tokenSedangKirim = false;
+
+function tokenModalPesan(teks, galat) {
+var p = document.getElementById('tokenModalPesan');
+if (!p) return;
+p.textContent = teks || '';
+p.style.color = (galat === false) ? '#475569' : '#b91c1c';
+}
+
+function buatModalToken() {
+var ov = document.getElementById('tokenModal');
+if (ov) return ov;
+ov = document.createElement('div'); ov.id = 'tokenModal';
+ov.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:200;background:rgba(15,23,42,0.6);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+var kotak = document.createElement('div');
+kotak.style.cssText = 'background:#ffffff;border-radius:16px;padding:20px;max-width:340px;width:100%;font-family:sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.3);box-sizing:border-box;';
+var judul = document.createElement('div');
+judul.style.cssText = 'font-size:17px;font-weight:800;color:#1e293b;margin-bottom:2px;'; judul.textContent = 'Masukkan Token';
+var mapel = document.createElement('div'); mapel.id = 'tokenModalMapel';
+mapel.style.cssText = 'font-size:13px;font-weight:700;color:#0584c6;margin-bottom:10px;';
+var info = document.createElement('p');
+info.style.cssText = 'margin:0 0 12px 0;font-size:13px;color:#475569;line-height:1.4;'; info.textContent = 'Tanyakan token kepada pengawas ruang. Token berganti tiap 15 menit.';
+var input = document.createElement('input'); input.id = 'tokenModalInput'; input.type = 'text'; input.maxLength = 12; input.className = 'dk-in';
+input.style.cssText = 'text-align:center;font-size:20px;font-weight:700;letter-spacing:2px;text-transform:uppercase;';
+input.placeholder = 'Token';
+input.setAttribute('autocomplete', 'off'); input.setAttribute('autocapitalize', 'characters'); input.setAttribute('autocorrect', 'off'); input.setAttribute('spellcheck', 'false');
+input.onkeydown = function(e) { if (e.key === 'Enter') { e.preventDefault(); kirimTokenMapel(); } };
+var pesan = document.createElement('p'); pesan.id = 'tokenModalPesan';
+pesan.style.cssText = 'margin:10px 0 0 0;font-size:13px;font-weight:600;min-height:18px;';
+var baris = document.createElement('div'); baris.style.cssText = 'margin-top:14px;display:flex;gap:8px;justify-content:center;';
+var batal = document.createElement('button'); batal.type = 'button'; batal.textContent = 'Batal';
+batal.style.cssText = 'background:#e2e8f0;color:#334155;border:0;border-radius:10px;padding:10px 18px;font-weight:700;';
+batal.onclick = tutupModalToken;
+var masuk = document.createElement('button'); masuk.type = 'button'; masuk.id = 'tokenModalMasuk'; masuk.textContent = 'Masuk';
+masuk.style.cssText = 'background:#0584c6;color:#ffffff;border:0;border-radius:10px;padding:10px 24px;font-weight:700;';
+masuk.onclick = kirimTokenMapel;
+baris.appendChild(batal); baris.appendChild(masuk);
+kotak.appendChild(judul); kotak.appendChild(mapel); kotak.appendChild(info); kotak.appendChild(input); kotak.appendChild(pesan); kotak.appendChild(baris);
+ov.appendChild(kotak); document.body.appendChild(ov);
+return ov;
+}
+
+function mintaTokenMapel(jenis, subject) {
+if (ujianSedangDibuka) return;
+var ov = buatModalToken();
+tokenModalTarget = { jenis: jenis, subject: subject };
+document.getElementById('tokenModalMapel').textContent = subject;
+var inp = document.getElementById('tokenModalInput'); inp.value = '';
+tokenModalPesan('');
+ov.style.display = 'flex';
+setTimeout(function() { try { inp.focus(); } catch (e) {} }, 150);
+}
+
+function tutupModalToken() {
+var ov = document.getElementById('tokenModal');
+if (ov) ov.style.display = 'none';
+tokenModalTarget = null;
+}
+
+function kirimTokenMapel() {
+var t = tokenModalTarget;
+if (!t || tokenSedangKirim) return;
+var inp = document.getElementById('tokenModalInput'), tombol = document.getElementById('tokenModalMasuk');
+var nilai = String(inp.value || '').replace(/\s+/g, '').toUpperCase();
+if (!nilai) { tokenModalPesan('Ketik token dulu.'); return; }
+tokenSedangKirim = true; tombol.disabled = true; inp.disabled = true;
+tokenModalPesan('Memeriksa token...', false);
+function selesai() { tokenSedangKirim = false; tombol.disabled = false; inp.disabled = false; }
+google.script.run.withSuccessHandler(function(res) {
+selesai();
+if (tokenModalTarget !== t) return;   // kotak sudah ditutup (Batal) saat menunggu: jangan membuka Form
+if (res && res.status === 'success' && res.url) { tutupModalToken(); bukaFormUjian(res.url, t.subject); return; }
+tokenModalPesan(res && res.message ? res.message : 'Token salah.');
+if (res && res.kode === 'NONAKTIF') { dataAwalSiswaCoba = 0; muatDataAwalSiswa(); }
+if (res && res.kode === 'TOKEN') { try { inp.focus(); inp.select(); } catch (e) {} }
+}).withFailureHandler(function() {
+selesai();
+if (tokenModalTarget !== t) return;
+tokenModalPesan('Koneksi lambat atau terputus. Periksa sinyal, lalu tekan Masuk lagi.');
+}).bukaFormMapel(t.jenis, t.subject, nilai);
 }
 
 function renderAdminSettingTabs() {
@@ -2390,11 +2475,11 @@ var pertama = !dataAwalSiswaSiap;
 dataAwalSiswaMuat = false; dataAwalSiswaSiap = true;
 d = d || {};
 var baru = d.mapel || {};
-var linkBaru = d.links || {};
-var berubah = pertama || JSON.stringify(baru) !== JSON.stringify(daftarMapel) || JSON.stringify(linkBaru) !== JSON.stringify(cachedLinks);
+var aktifBaru = d.aktif || {};
+var berubah = pertama || JSON.stringify(baru) !== JSON.stringify(daftarMapel) || JSON.stringify(aktifBaru) !== JSON.stringify(aktifSiswa);
 daftarMapel = baru; simpanCacheMapel();
-cachedLinks = linkBaru;
-try { localStorage.setItem('smpn8_links', JSON.stringify(cachedLinks)); } catch (e) {}
+aktifSiswa = aktifBaru;
+try { localStorage.removeItem('smpn8_links'); } catch (e) {}   // siswa tidak lagi menyimpan link Form di HP
 if (berubah && currentUser && currentUser.role === 'student' && ASSESSMENT_TYPES.indexOf(currentTab) !== -1) renderStudentGrid(currentTab);
 if (sesudah) sesudah();
 }).withFailureHandler(function() {
